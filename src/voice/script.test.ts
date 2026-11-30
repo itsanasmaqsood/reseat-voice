@@ -32,7 +32,7 @@ describe('say.offer', () => {
     if (!r.ok) throw new Error(r.title)
     const o = offerFor(r.ticket, now)
     expect(say.offer('hi', o)).toMatch(/हाँ या नहीं बोलिए।$/)
-    expect(say.offer('en', o)).toMatch(/Say yes or no\.$/)
+    expect(say.offer('en', o)).toMatch(/or no to keep it\.$/)
     expect(say.offer('hi', o)).toContain('1100 रुपये')
   })
 })

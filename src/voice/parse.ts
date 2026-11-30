@@ -73,3 +73,32 @@ export function yesNo(text: string): YesNo {
 export function wantsRepeat(text: string): boolean {
   return /\b(repeat|again|dobara|phir se|fir se)\b|दोबारा|फिर से/i.test(text)
 }
+
+export type Question = 'refund' | 'time' | 'seat' | 'train' | 'deadline' | 'how' | 'why'
+
+// Order matters: the first group with a hit wins, most specific first.
+const QUESTIONS: Array<[Question, string[]]> = [
+  ['why', ['kyun', 'kyon', 'kyu', 'why', 'क्यों', 'क्यूँ', 'क्यू']],
+  ['deadline', ['kab tak', 'until when', 'till when', 'by when', 'last time', 'deadline', 'chart', 'how long', 'कब तक', 'चार्ट', 'आख़िरी', 'आखिरी']],
+  ['how', ['kisko', 'kise', 'kaise', 'how does', 'how do', 'what happens', 'who gets', 'kya hoga', 'किसको', 'किसे', 'कैसे', 'क्या होगा']],
+  ['refund', ['kitna', 'kitne', 'paisa', 'paise', 'refund', 'money', 'how much', 'rupay', 'rupee', 'bonus', 'कितना', 'कितने', 'पैसा', 'पैसे', 'रिफ़ंड', 'रिफंड', 'रुपये', 'बोनस']],
+  ['time', ['kab', 'time', 'samay', 'baje', 'when', 'what time', 'date', 'कब', 'समय', 'टाइम', 'बजे', 'तारीख']],
+  ['seat', ['coach', 'berth', 'seat', 'dabba', 'कोच', 'बर्थ', 'सीट', 'डिब्बा']],
+  ['train', ['train', 'gaadi', 'gadi', 'kahan', 'where', 'route', 'ट्रेन', 'गाड़ी', 'गाडी', 'कहाँ', 'कहां']],
+]
+
+/** Which question did they ask, if any? Questions never change anything, so they are checked before yes/no. */
+export function askedQuestion(text: string): Question | null {
+  const t = ` ${text.toLowerCase().replace(/[,.!?।]+/g, ' ').replace(/\s+/g, ' ')} `
+  for (const [q, words] of QUESTIONS) {
+    if (words.some((w) => t.includes(/^[a-z ]+$/.test(w) ? ` ${w} ` : w))) return q
+  }
+  return null
+}
+
+const ASKING = /\?|(^|\s)(kya|kitna|kitne|kab|kaise|kyun|kyon|kyu|kisko|kise|kahan|kaun|kaunsa|kaunsi|what|how|when|why|which|who|where|क्या|कितना|कितने|कब|कैसे|क्यों|किसको|किसे|कहाँ|कहां|कौन|कौनसा|कौनसी)(\s|$)/i
+
+/** Is this phrased as a question? "Haan, berth lauta do" names a berth but is an answer, not a question. */
+export function isAsking(text: string): boolean {
+  return ASKING.test(text.toLowerCase().replace(/[,.!।]+/g, ' '))
+}

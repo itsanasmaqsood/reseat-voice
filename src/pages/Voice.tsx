@@ -3,8 +3,8 @@ import { useLang } from '../lib/i18n'
 import { Container } from '../components/ui'
 import { demoPnrs, lookupPnr, releaseReference } from '../domain/tickets'
 import { rupees } from '../domain/pricing'
-import { extractPnr, wantsRepeat, yesNo } from '../voice/parse'
-import { offerFor, say, SPEECH_LOCALE, type Offer, type VoiceLang } from '../voice/script'
+import { askedQuestion, extractPnr, isAsking, wantsRepeat, yesNo } from '../voice/parse'
+import { answer, askMore, offerFor, say, SPEECH_LOCALE, type Offer, type VoiceLang } from '../voice/script'
 import { useSpeech, type ListenError } from '../voice/useSpeech'
 
 /**
@@ -78,6 +78,8 @@ export function Voice() {
 
     if (phaseRef.current === 'askPnr') {
       const pnr = extractPnr(text)
+      const q = askedQuestion(text)
+      if (!pnr && q) return appSays(`${answer(lang, q, null)} ${askMore(lang, false)}`, true)
       if (!pnr) return appSays(say.didNotCatch(lang), true)
       const found = lookupPnr(pnr, Date.now())
       if (!found.ok) return appSays(say.lookupFailed(lang, found.code), found.code !== 'TOO_LATE')
@@ -89,15 +91,18 @@ export function Voice() {
     }
 
     if (phaseRef.current === 'confirm') {
-      const answer = yesNo(text)
       const o = offerRef.current
-      if (answer === 'yes' && o) {
+      const q = askedQuestion(text)
+      // A question never gives the berth away: "haan, kitna milega?" gets an answer, not a release.
+      if (q && (isAsking(text) || yesNo(text) === null)) return appSays(`${answer(lang, q, o)} ${askMore(lang, true)}`, true)
+      const reply = yesNo(text)
+      if (reply === 'yes' && o) {
         const ref = releaseReference()
         setReference(ref)
         go('done')
         return appSays(say.done(lang, o, ref), false)
       }
-      if (answer === 'no') {
+      if (reply === 'no') {
         go('kept')
         return appSays(say.kept(lang), false)
       }
@@ -183,8 +188,8 @@ export function Voice() {
         {log.length === 0 && (
           <p className="m-auto max-w-[36ch] text-center text-[15px] text-ink-3">
             {lang === 'hi'
-              ? 'नीचे माइक दबाइए और अपना पीएनआर बोलिए। आगे सब कुछ बोलकर होगा।'
-              : 'Press the mic and say your PNR. Everything after that is by voice.'}
+              ? 'माइक दबाइए और पीएनआर बोलिए। फिर जो चाहें पूछिए: “कितना पैसा मिलेगा?”, “ट्रेन कब है?”, “बर्थ किसको मिलेगी?”, “कब तक लौटा सकते हैं?”'
+              : 'Press the mic and say your PNR. Then ask anything: “How much do I get?”, “When is my train?”, “Who gets the berth?”, “Until when can I return it?”'}
           </p>
         )}
         {log.map((line, i) => (

@@ -8,7 +8,8 @@ ReSeat lets the passenger **give the berth back by speaking**, in Hindi or Engli
 
 1. Press the mic once and say your 10-digit PNR, in numerals or words ("चार पाँच दो सात…", "double nine").
 2. ReSeat reads back the train, date, coach and berth, and says out loud what you get: **if you cancel** vs **if you give it back** (ordinary refund + pilot bonus).
-3. Say **"haan"** or **"nahi"**. On "haan", the berth returns to the railway's own waiting list and you get a reference number.
+3. Ask anything, out loud: "kitna paisa milega?", "train kab hai?", "berth kisko milegi?", "kab tak lauta sakte hain?", "refund zero kyun?". ReSeat answers from your ticket. A question never gives the berth away.
+4. Say **"haan"** or **"nahi"**. On "haan", the berth returns to the railway's own waiting list and you get a reference number.
 
 No tapping through forms. Typing is there only as a fallback.
 
@@ -48,7 +49,7 @@ All data is synthetic. Every PNR below is fake.
 | Part | File |
 |---|---|
 | Speech in/out (browser, no key) | `src/voice/useSpeech.ts` |
-| Understanding speech: PNR in digits, Hindi/English number words, Devanagari numerals; haan/nahi (a "nahi" always wins, so a confused answer never gives a ticket away) | `src/voice/parse.ts` + tests |
+| Understanding speech: spoken questions (refund, time, coach, chart deadline, how, why); PNR in digits, Hindi/English number words, Devanagari numerals; haan/nahi (a "nahi" always wins, so a confused answer never gives a ticket away) | `src/voice/parse.ts` + tests |
 | What ReSeat says, in Hindi and English | `src/voice/script.ts` + tests |
 | The voice screen | `src/pages/Voice.tsx` |
 | Refund rules (Railway Refund Rules 2015, Tatkal rule) | `src/domain/refundRules.ts` |
