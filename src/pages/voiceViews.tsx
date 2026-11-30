@@ -1,4 +1,4 @@
-import type { FormEvent, RefObject } from 'react'
+import { useEffect, useState, type FormEvent, type RefObject } from 'react'
 import { findTrain, station } from '../domain/catalog'
 import { rupees } from '../domain/pricing'
 import type { BookedTicket } from '../domain/types'
@@ -174,6 +174,32 @@ function Money({ v, dark }: { v: ViewProps; dark?: boolean }) {
   )
 }
 
+/** A few seconds of unmistakable "done" over the whole screen; tap to close. */
+function DoneBurst({ v }: { v: ViewProps }) {
+  const [open, setOpen] = useState(true)
+  useEffect(() => {
+    const t = window.setTimeout(() => setOpen(false), 4500)
+    return () => window.clearTimeout(t)
+  }, [])
+  if (!open) return null
+  const hi = v.lang === 'hi'
+  return (
+    <div role="status" onClick={() => setOpen(false)} className="r-fade fixed inset-0 z-50 grid cursor-pointer place-items-center bg-ink/60 px-4 backdrop-blur-sm">
+      <div className="r-pop flex w-full max-w-[360px] flex-col items-center gap-3 rounded-3xl bg-white px-6 py-8 text-center shadow-2xl">
+        <div className="relative grid size-24 place-items-center">
+          <span aria-hidden="true" className="done-ring absolute inset-0 rounded-full bg-green-500/30" />
+          <span className="relative grid size-24 place-items-center rounded-full bg-green-600">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-12" fill="none" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path className="done-check" d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </span>
+        </div>
+        <p className="text-[22px] font-extrabold text-green-800">{hi ? 'बर्थ लौटा दी गई!' : 'Berth returned!'}</p>
+        {v.offer && <p className="text-[30px] font-extrabold text-ink tnum">₹{Math.round(v.offer.total).toLocaleString('en-IN')}</p>}
+        <p className="text-[14px] font-semibold text-ink-2">{hi ? 'आपके खाते में आएँगे · ' : 'coming to your account · '}<span className="tnum">{v.reference}</span></p>
+      </div>
+    </div>
+  )
+}
+
 function Outcome({ v }: { v: ViewProps }) {
   const hi = v.lang === 'hi'
   if (v.phase === 'done')
@@ -182,6 +208,7 @@ function Outcome({ v }: { v: ViewProps }) {
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
         {hi ? 'बर्थ लौटा दी गई · ' : 'Berth returned · '}
         <span className="tnum">{v.reference}</span>
+        <DoneBurst v={v} />
       </div>
     )
   if (v.phase === 'kept')
