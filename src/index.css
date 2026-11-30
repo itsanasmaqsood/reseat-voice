@@ -365,3 +365,23 @@ input[type="range"]::-moz-range-thumb {
   background: var(--color-brand);
   border: 3px solid #fff;
 }
+
+/* Voice screen: the mic breathes, rings spread while listening, bars dance while either side talks. */
+@keyframes r-ring {
+  from { transform: scale(1); opacity: 0.55; }
+  to   { transform: scale(1.9); opacity: 0; }
+}
+@keyframes r-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50%      { transform: scaleY(1); }
+}
+@keyframes r-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.045); }
+}
+.r-ring    { animation: r-ring 1.8s var(--ease-out-soft) infinite; }
+.r-bar     { animation: r-bar 0.9s ease-in-out infinite; transform-origin: center; }
+.r-breathe { animation: r-breathe 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .r-ring, .r-bar, .r-breathe { animation: none !important; }
+}
