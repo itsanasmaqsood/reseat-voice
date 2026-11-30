@@ -87,7 +87,7 @@ export const say = {
       })
     const list = cities.length > 1 ? `${cities.slice(0, -1).join(', ')} ${l === 'hi' ? 'और' : 'and'} ${cities.at(-1)}` : cities.join('')
     return l === 'hi'
-      ? `नमस्ते, मैं रीसीट हूँ। आपके नाम पर ${cities.length} कन्फ़र्म टिकट हैं: ${list} की। कौन सी यात्रा नहीं कर पाएँगे? बस शहर का नाम बोलिए, या कुछ भी पूछिए।`
+      ? `हेलो, मैं रीसीट हूँ। आपके नाम पर ${cities.length} कन्फ़र्म टिकट हैं: ${list} की। कौन सी यात्रा नहीं कर पाएँगे? बस शहर का नाम बोलिए, या कुछ भी पूछिए।`
       : `Hello, I'm ReSeat. You have ${cities.length} confirmed tickets: to ${list}. Which trip can't you make? Just say the city, or ask me anything.`
   },
 
@@ -204,7 +204,7 @@ export function answer(l: VoiceLang, q: Question, o: Offer | null): string {
 /** Small talk and off-topic questions get a real reply, then a gentle nudge back. */
 export function chat(l: VoiceLang, kind: SmallTalk | 'offTopic'): string {
   const hi: Record<typeof kind, string> = {
-    hello: 'नमस्ते जी!',
+    hello: 'हेलो!',
     who: 'मैं रीसीट हूँ, एक आवाज़ वाला सहायक। जिस ट्रेन टिकट पर आप नहीं जा पाएँगे, उसकी बर्थ मैं रेलवे को लौटाने में मदद करता हूँ, ताकि बर्थ खाली न जाए और आपको पैसा मिले।',
     help: 'मैं आपकी टिकट ढूँढ सकता हूँ, बता सकता हूँ कि कैंसल करने पर और बर्थ लौटाने पर कितना पैसा मिलेगा, ट्रेन कब है, और चार्ट कब बनेगा। फिर आपके हाँ कहने पर बर्थ लौटा देता हूँ।',
     thanks: 'आपका स्वागत है!',
