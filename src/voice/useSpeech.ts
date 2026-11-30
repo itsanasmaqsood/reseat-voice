@@ -31,7 +31,7 @@ function makeRecognition(): Recognition | null {
 
 /** How long to wait for someone to start talking, and how much quiet means they've finished. */
 const WAIT_FOR_SPEECH = 8000
-const END_SILENCE = 3000
+const END_SILENCE = 1600
 
 export type ListenError = 'no-speech' | 'not-allowed' | 'no-mic' | 'service' | 'unsupported' | 'other'
 
@@ -74,10 +74,7 @@ export function useSpeech() {
       let live = ''
       let failed: ListenError | null = null
       let endTimer = 0
-      // Our timers decide when the turn is over; Chrome (always on Android) ends a session after each phrase.
-      let done = false
-      const finish = (how: 'stop' | 'abort') => { done = true; rec[how]() }
-      const startTimer = window.setTimeout(() => finish('abort'), WAIT_FOR_SPEECH)
+      const startTimer = window.setTimeout(() => rec.abort(), WAIT_FOR_SPEECH)
       rec.onresult = (e) => {
         window.clearTimeout(startTimer)
         live = ''
@@ -88,7 +85,7 @@ export function useSpeech() {
         }
         setInterim(finalText + live)
         window.clearTimeout(endTimer)
-        endTimer = window.setTimeout(() => finish('stop'), END_SILENCE)
+        endTimer = window.setTimeout(() => rec.stop(), END_SILENCE)
       }
       rec.onerror = (e) => {
         const map: Record<string, ListenError> = {
@@ -104,12 +101,6 @@ export function useSpeech() {
         failed = map[e.error] ?? 'other'
       }
       rec.onend = () => {
-        if (!done && !failed && active.current === rec && (finalText + live).trim()) {
-          // Mid-turn: keep listening and keep what was heard so far.
-          finalText += live
-          live = ''
-          try { return rec.start() } catch { /* fall through and finish */ }
-        }
         window.clearTimeout(startTimer)
         window.clearTimeout(endTimer)
         setListening(false)
@@ -138,26 +129,23 @@ export function useSpeech() {
       if (!synth) return resolve()
       synth.cancel()
       const token = ++speakToken.current
-      // Prefer an installed voice: Chrome's online ones fall back to English when the network drops.
-      const pickVoice = () => {
-        const all = synth.getVoices().filter((v) => v.lang.replace('_', '-').startsWith(lang.slice(0, 2)))
-        return all.find((v) => v.localService) ?? all.find((v) => v.lang.replace('_', '-') === lang) ?? all[0]
-      }
+      const voices = synth.getVoices()
+      const voice =
+        voices.find((v) => v.lang.replace('_', '-') === lang) ?? voices.find((v) => v.lang.startsWith(lang.slice(0, 2)))
       const parts = text.split(/(?<=[।.?!])\s+/).filter(Boolean)
       setSpeaking(true)
       const finish = () => {
         if (speakToken.current === token) setSpeaking(false)
         // A short beat so the speaker's tail isn't picked up by the mic.
-        window.setTimeout(resolve, 250)
+        window.setTimeout(resolve, 350)
       }
       const next = (i: number) => {
         if (speakToken.current !== token) return finish()
         if (i >= parts.length) return finish()
         const u = new SpeechSynthesisUtterance(parts[i])
         u.lang = lang
-        const voice = pickVoice()
         if (voice) u.voice = voice
-        u.rate = 1
+        u.rate = 0.95
         let moved = false
         const go = () => {
           if (moved) return
@@ -173,15 +161,7 @@ export function useSpeech() {
         }, 400)
         synth.speak(u)
       }
-      // Chrome drops an utterance queued right after cancel(), and the voice list loads late.
-      const begin = () => window.setTimeout(() => next(0), 120)
-      if (synth.getVoices().length) begin()
-      else {
-        let started = false
-        const once = () => { if (!started) { started = true; begin() } }
-        synth.addEventListener('voiceschanged', once, { once: true })
-        window.setTimeout(once, 800)
-      }
+      next(0)
     })
   }, [])
 
