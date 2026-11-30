@@ -138,9 +138,11 @@ export function useSpeech() {
       if (!synth) return resolve()
       synth.cancel()
       const token = ++speakToken.current
-      const voices = synth.getVoices()
-      const voice =
-        voices.find((v) => v.lang.replace('_', '-') === lang) ?? voices.find((v) => v.lang.startsWith(lang.slice(0, 2)))
+      // Prefer an installed voice: Chrome's online ones fall back to English when the network drops.
+      const pickVoice = () => {
+        const all = synth.getVoices().filter((v) => v.lang.replace('_', '-').startsWith(lang.slice(0, 2)))
+        return all.find((v) => v.localService) ?? all.find((v) => v.lang.replace('_', '-') === lang) ?? all[0]
+      }
       const parts = text.split(/(?<=[।.?!])\s+/).filter(Boolean)
       setSpeaking(true)
       const finish = () => {
@@ -153,6 +155,7 @@ export function useSpeech() {
         if (i >= parts.length) return finish()
         const u = new SpeechSynthesisUtterance(parts[i])
         u.lang = lang
+        const voice = pickVoice()
         if (voice) u.voice = voice
         u.rate = 1
         let moved = false
@@ -170,7 +173,15 @@ export function useSpeech() {
         }, 400)
         synth.speak(u)
       }
-      next(0)
+      // Chrome drops an utterance queued right after cancel(), and the voice list loads late.
+      const begin = () => window.setTimeout(() => next(0), 120)
+      if (synth.getVoices().length) begin()
+      else {
+        let started = false
+        const once = () => { if (!started) { started = true; begin() } }
+        synth.addEventListener('voiceschanged', once, { once: true })
+        window.setTimeout(once, 800)
+      }
     })
   }, [])
 
