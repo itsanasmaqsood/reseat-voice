@@ -47,9 +47,9 @@ function Route(): ReactNode {
     case '/':
       return <Landing />
     case '/speak':
-      return <Voice />
+      return <Voice key="speak" />
     case '/demo':
-      return <Voice demo />
+      return <Voice key="demo" demo />
     case '/how':
       return <How />
     case '/help':

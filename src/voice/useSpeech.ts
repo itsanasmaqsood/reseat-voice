@@ -154,7 +154,7 @@ export function useSpeech() {
         const u = new SpeechSynthesisUtterance(parts[i])
         u.lang = lang
         if (voice) u.voice = voice
-        u.rate = 1.15
+        u.rate = 1
         let moved = false
         const go = () => {
           if (moved) return
