@@ -32,7 +32,6 @@ export interface ViewProps {
   offer: Offer | null
   reference: string
   trips: BookedTicket[]
-  switchLang: (l: VoiceLang) => void
   logEnd: RefObject<HTMLDivElement | null>
 }
 
@@ -72,27 +71,6 @@ function MicIcon({ size = 36 }: { size?: number }) {
       <rect x="9" y="3" width="6" height="11" rx="3" />
       <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
     </svg>
-  )
-}
-
-function LangSwitch({ v, dark }: { v: ViewProps; dark?: boolean }) {
-  return (
-    <div role="group" aria-label="Language" className={`flex rounded-full p-1 text-[13.5px] font-bold ${dark ? 'bg-white/10' : 'border border-line-2 bg-surface shadow-xs'}`}>
-      {(['hi', 'en'] as const).map((l) => (
-        <button
-          key={l}
-          type="button"
-          aria-pressed={v.lang === l}
-          disabled={v.listening || v.speaking}
-          onClick={() => v.switchLang(l)}
-          className={`min-h-9 rounded-full px-4 transition-colors ${
-            v.lang === l ? (dark ? 'bg-white text-brand-deep' : 'bg-brand text-white') : dark ? 'text-white/70 hover:text-white' : 'text-ink-2 hover:text-ink'
-          }`}
-        >
-          {l === 'hi' ? 'हिंदी' : 'English'}
-        </button>
-      ))}
-    </div>
   )
 }
 
@@ -218,7 +196,6 @@ export function StageView(v: ViewProps) {
           <span className="inline-flex items-center gap-2 text-[12.5px] font-bold uppercase tracking-[0.12em] text-white/70">
             <Wave on className="h-3.5 text-accent" /> {hi ? 'रीसीट से बात कीजिए' : 'Talk to ReSeat'}
           </span>
-          <LangSwitch v={v} dark />
         </div>
 
         <div className="flex flex-1 flex-col items-center justify-center gap-7 py-8 text-center">
@@ -308,8 +285,7 @@ export function MessengerView(v: ViewProps) {
               <div className="text-[16px] font-extrabold">ReSeat</div>
               <div className="text-[12.5px] text-white/80">{v.listening ? (hi ? 'सुन रहा है…' : 'listening…') : v.speaking ? (hi ? 'बोल रहा है…' : 'speaking…') : hi ? 'ऑनलाइन · हिंदी और English' : 'online · Hindi & English'}</div>
             </div>
-            <LangSwitch v={v} dark />
-          </div>
+            </div>
 
           {/* Thread */}
           <div aria-live="polite" className="r-scroll flex h-[min(56svh,520px)] flex-col gap-2.5 overflow-y-auto bg-[radial-gradient(circle_at_1px_1px,var(--color-line)_1px,transparent_0)] bg-[size:18px_18px] px-4 py-5">
@@ -381,7 +357,6 @@ export function JourneyView(v: ViewProps) {
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-gradient-to-b from-accent-soft via-sky-soft/50 to-transparent" />
       <div className="relative mx-auto max-w-[1040px] px-4 py-8 sm:py-12">
         <div className="r-rise flex flex-col items-center gap-3 text-center">
-          <LangSwitch v={v} />
           <h1 className="display mt-2 text-[30px] sm:text-[48px]">
             {hi ? 'कौन सी यात्रा' : 'Which trip'} <span className="text-brand">{hi ? 'नहीं हो पाएगी?' : 'can’t you make?'}</span>
           </h1>

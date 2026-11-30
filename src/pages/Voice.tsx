@@ -19,13 +19,14 @@ import { useSpeech, type ListenError } from '../voice/useSpeech'
 const MAX_SILENT_RETRIES = 2
 
 export function Voice() {
-  const { setLang: setUiLang } = useLang()
-  // The conversation is Hindi first, whatever language the rest of the site is in.
-  const [lang, setVoiceLang] = useState<VoiceLang>('hi')
-  const langRef = useRef<VoiceLang>('hi')
+  // One language switch for the whole site (the header's). This screen opens in Hindi.
+  const { lang: uiLang, setLang: setUiLang } = useLang()
+  const lang: VoiceLang = uiLang === 'hi' ? 'hi' : 'en'
+  const langRef = useRef<VoiceLang>(lang)
+  langRef.current = lang
+  useEffect(() => setUiLang('hi'), []) // eslint-disable-line react-hooks/exhaustive-deps
   const setLang = (l: VoiceLang) => {
     langRef.current = l
-    setVoiceLang(l)
     setUiLang(l)
   }
   const speech = useSpeech()
@@ -192,14 +193,7 @@ export function Voice() {
     void handle(text)
   }
 
-  function switchLang(l: VoiceLang) {
-    speech.stop()
-    setLang(l)
-    go('idle')
-    setLog([])
-    setOffer(null)
-    offerRef.current = null
-  }
+
 
   const [design, setDesign] = useState<'a' | 'b' | 'c'>(() => {
     try {
@@ -221,7 +215,7 @@ export function Voice() {
   const v: ViewProps = {
     lang, phase, log, interim: speech.interim, listening: speech.listening, speaking: speech.speaking,
     supported: speech.supported, micBlocked, micLabel, onMic, chips, ask, typed, setTyped, submitTyped,
-    offer, reference, trips, switchLang, logEnd,
+    offer, reference, trips, logEnd,
   }
   const View = design === 'b' ? MessengerView : design === 'c' ? JourneyView : StageView
   return (
