@@ -16,6 +16,7 @@ type Recognition = {
   continuous: boolean
   maxAlternatives: number
   start(): void
+  stop(): void
   abort(): void
   onresult: ((e: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void) | null
   onerror: ((e: { error: string }) => void) | null
@@ -28,6 +29,10 @@ function makeRecognition(): Recognition | null {
   return Ctor ? new Ctor() : null
 }
 
+/** How long to wait for someone to start talking, and how much quiet means they've finished. */
+const WAIT_FOR_SPEECH = 8000
+const END_SILENCE = 1600
+
 export type ListenError = 'no-speech' | 'not-allowed' | 'no-mic' | 'service' | 'unsupported' | 'other'
 
 export function useSpeech() {
@@ -36,8 +41,10 @@ export function useSpeech() {
   const [speaking, setSpeaking] = useState(false)
   const [interim, setInterim] = useState('')
   const active = useRef<Recognition | null>(null)
+  const speakToken = useRef(0)
 
   const stop = useCallback(() => {
+    speakToken.current += 1
     active.current?.abort()
     active.current = null
     window.speechSynthesis?.cancel()
@@ -47,7 +54,12 @@ export function useSpeech() {
 
   useEffect(() => stop, [stop])
 
-  /** Resolves with the final transcript, or rejects with a ListenError. */
+  /**
+   * Resolves with what was said, or rejects with a ListenError.
+   *
+   * Waits up to WAIT_FOR_SPEECH for the person to start, then ends after
+   * END_SILENCE of quiet, so a short pause mid-sentence doesn't cut them off.
+   */
   const listen = useCallback((lang: string) => {
     return new Promise<string>((resolve, reject) => {
       const rec = makeRecognition()
@@ -56,22 +68,29 @@ export function useSpeech() {
       active.current = rec
       rec.lang = lang
       rec.interimResults = true
-      rec.continuous = false
+      rec.continuous = true
       rec.maxAlternatives = 1
       let finalText = ''
+      let live = ''
       let failed: ListenError | null = null
+      let endTimer = 0
+      const startTimer = window.setTimeout(() => rec.abort(), WAIT_FOR_SPEECH)
       rec.onresult = (e) => {
-        let live = ''
+        window.clearTimeout(startTimer)
+        live = ''
         for (let i = e.resultIndex; i < e.results.length; i += 1) {
           const r = e.results[i]
-          if (r.isFinal) finalText += r[0].transcript
+          if (r.isFinal) finalText += r[0].transcript + ' '
           else live += r[0].transcript
         }
         setInterim(finalText + live)
+        window.clearTimeout(endTimer)
+        endTimer = window.setTimeout(() => rec.stop(), END_SILENCE)
       }
       rec.onerror = (e) => {
         const map: Record<string, ListenError> = {
           'no-speech': 'no-speech',
+          aborted: 'no-speech',
           'not-allowed': 'not-allowed',
           'audio-capture': 'no-mic',
           // The browser's own recogniser is unreachable or refuses this language (common in Edge).
@@ -82,41 +101,67 @@ export function useSpeech() {
         failed = map[e.error] ?? 'other'
       }
       rec.onend = () => {
+        window.clearTimeout(startTimer)
+        window.clearTimeout(endTimer)
         setListening(false)
         setInterim('')
-        if (active.current === rec) active.current = null
-        if (finalText.trim()) resolve(finalText.trim())
-        else reject(failed ?? ('no-speech' satisfies ListenError))
+        const stale = active.current !== rec
+        if (!stale) active.current = null
+        const heard = (finalText + live).trim()
+        if (heard) resolve(heard)
+        else reject(stale ? 'other' : (failed ?? ('no-speech' satisfies ListenError)))
       }
       setListening(true)
       rec.start()
     })
   }, [])
 
-  /** Speak and wait for it to finish. Never rejects: silence is not an error. */
+  /**
+   * Speak and wait until the voice has really stopped. Never rejects.
+   *
+   * Sentence by sentence: Chrome silently drops long utterances part-way, and a
+   * timer guessing the end used to open the mic while ReSeat was still talking,
+   * so it heard itself.
+   */
   const speak = useCallback((text: string, lang: string) => {
     return new Promise<void>((resolve) => {
       const synth = window.speechSynthesis
       if (!synth) return resolve()
       synth.cancel()
-      const u = new SpeechSynthesisUtterance(text)
-      u.lang = lang
+      const token = ++speakToken.current
       const voices = synth.getVoices()
       const voice =
         voices.find((v) => v.lang.replace('_', '-') === lang) ?? voices.find((v) => v.lang.startsWith(lang.slice(0, 2)))
-      if (voice) u.voice = voice
-      u.rate = 0.95
-      // Some browsers never fire onend for long text; do not hang the conversation.
-      const guard = window.setTimeout(done, 1500 + text.length * 90)
-      function done() {
-        window.clearTimeout(guard)
-        setSpeaking(false)
-        resolve()
-      }
-      u.onend = done
-      u.onerror = done
+      const parts = text.split(/(?<=[।.?!])\s+/).filter(Boolean)
       setSpeaking(true)
-      synth.speak(u)
+      const finish = () => {
+        if (speakToken.current === token) setSpeaking(false)
+        // A short beat so the speaker's tail isn't picked up by the mic.
+        window.setTimeout(resolve, 350)
+      }
+      const next = (i: number) => {
+        if (speakToken.current !== token) return finish()
+        if (i >= parts.length) return finish()
+        const u = new SpeechSynthesisUtterance(parts[i])
+        u.lang = lang
+        if (voice) u.voice = voice
+        u.rate = 0.95
+        let moved = false
+        const go = () => {
+          if (moved) return
+          moved = true
+          window.clearInterval(poll)
+          next(i + 1)
+        }
+        u.onend = go
+        u.onerror = go
+        // Backstop for engines that never fire onend: wait until it is actually silent.
+        const poll = window.setInterval(() => {
+          if (!synth.speaking && !synth.pending) go()
+        }, 400)
+        synth.speak(u)
+      }
+      next(0)
     })
   }, [])
 

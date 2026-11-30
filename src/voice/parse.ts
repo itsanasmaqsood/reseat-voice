@@ -139,3 +139,13 @@ export function smallTalk(text: string): SmallTalk | null {
   if (/ (hello|hi|hey|namaste|namaskar) |नमस्ते|नमस्कार|हेलो|हैलो/.test(t)) return 'hello'
   return null
 }
+
+const words = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean)
+
+/** Did the mic just hear ReSeat's own last line? Most of the words match it. */
+export function isEcho(heard: string, lastSaid: string): boolean {
+  const h = words(heard)
+  if (h.length < 3) return false
+  const said = new Set(words(lastSaid))
+  return h.filter((w) => said.has(w)).length / h.length >= 0.7
+}

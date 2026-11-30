@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLang } from '../lib/i18n'
 import { DesignPicker, JourneyView, MessengerView, StageView, type Line, type Phase, type ViewProps } from './voiceViews'
 import { lookupPnr, myTrips, releaseReference } from '../domain/tickets'
-import { askedQuestion, extractPnr, pickTrip, smallTalk, wantsLanguage, isAsking, wantsRepeat, yesNo } from '../voice/parse'
+import { isEcho, askedQuestion, extractPnr, pickTrip, smallTalk, wantsLanguage, isAsking, wantsRepeat, yesNo } from '../voice/parse'
 import { answer, askMore, chat, offerFor, say, SPEECH_LOCALE, type Offer, type VoiceLang } from '../voice/script'
 import { useSpeech, type ListenError } from '../voice/useSpeech'
 
@@ -16,7 +16,7 @@ import { useSpeech, type ListenError } from '../voice/useSpeech'
  */
 
 
-const MAX_SILENT_RETRIES = 2
+const MAX_SILENT_RETRIES = 1
 
 export function Voice() {
   // One language switch for the whole site (the header's). This screen opens in Hindi.
@@ -39,6 +39,7 @@ export function Voice() {
   const lastSaid = useRef('')
   const silent = useRef(0)
   const missed = useRef(0)
+  const sayTurn = useRef(0)
   const phaseRef = useRef<Phase>('idle')
   const offerRef = useRef<Offer | null>(null)
   const logEnd = useRef<HTMLDivElement>(null)
@@ -56,7 +57,10 @@ export function Voice() {
   async function appSays(text: string, thenListen: boolean, l: VoiceLang = langRef.current) {
     lastSaid.current = text
     setLog((log) => [...log, { who: 'app', text }])
+    const turn = ++sayTurn.current
     await speech.speak(text, SPEECH_LOCALE[l])
+    // Interrupted (mic tapped, language switched): whoever interrupted owns the mic now.
+    if (turn !== sayTurn.current) return
     if (thenListen && speech.supported && !micProblem) void listenOnce()
   }
 
@@ -64,6 +68,8 @@ export function Voice() {
     const lang = langRef.current
     try {
       const heard = await speech.listen(SPEECH_LOCALE[lang])
+      // The mic caught ReSeat's own voice from the speaker: not the passenger. Keep listening.
+      if (isEcho(heard, lastSaid.current)) return void listenOnce()
       silent.current = 0
       setMicProblem(null)
       void handle(heard)
@@ -174,6 +180,7 @@ export function Voice() {
     if (phase === 'idle' || finished) return start()
     if (speech.listening) return speech.stop()
     // Tapping while ReSeat talks interrupts it and listens straight away.
+    sayTurn.current += 1
     speech.stop()
     setMicProblem(null)
     void listenOnce()

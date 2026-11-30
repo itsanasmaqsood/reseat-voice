@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { askedQuestion, isAsking, pickTrip, wantsLanguage, yesNo } from './parse'
+import { isEcho, askedQuestion, isAsking, pickTrip, wantsLanguage, yesNo } from './parse'
 import { answer, offerFor } from './script'
 import { lookupPnr, myTrips } from '../domain/tickets'
 
@@ -70,4 +70,11 @@ describe('wantsLanguage', () => {
     expect(wantsLanguage('इंग्लिश में बोलो')).toBe('en')
     expect(wantsLanguage('mumbai wali')).toBeNull()
   })
+})
+
+describe('isEcho', () => {
+  const said = 'कौन सी टिकट, समझ नहीं आया। शहर का नाम बोलिए, जैसे मुंबई वाली।'
+  it('ignores ReSeat hearing itself', () => expect(isEcho('शहर का नाम बोलिए जैसे मुंबई वाली', said)).toBe(true))
+  it('keeps a real answer that shares a word', () => expect(isEcho('मुंबई वाली टिकट नहीं जा पाऊँगा', said)).toBe(false))
+  it('keeps short answers', () => expect(isEcho('मुंबई वाली', said)).toBe(false))
 })
