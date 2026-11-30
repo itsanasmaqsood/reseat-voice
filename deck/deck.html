@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ReSeat pitch deck</title>
+<style>
+@page{size:1280px 720px;margin:0}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:#17172b}
+section{width:1280px;height:720px;padding:56px 80px;page-break-after:always;display:flex;flex-direction:column;justify-content:center;background:#fff;border-top:14px solid #0C60FC;overflow:hidden}
+h1{font-size:60px;margin:0 0 16px}h2{font-size:40px;margin:0 0 22px}p,li{font-size:23px;line-height:1.42;margin:0 0 9px}
+.k{color:#0C60FC;font-weight:700;font-size:19px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:19px}td,th{border-bottom:1px solid #d3d8e8;padding:8px 10px;text-align:left;vertical-align:top}th{background:#f4f6fb}
+.small{font-size:17px;color:#56566f}.big{font-size:34px;font-weight:800}
+</style></head><body>
+
+<section><div class="k">India Runs on Voice · Public infrastructure and civic services</div>
+<h1>ReSeat</h1><p class="big">Give back a train berth you can't use, just by speaking.</p>
+<p>Say your PNR in Hindi or English. Hear what you get back. Say "haan". The berth goes to the next waitlisted passenger.</p>
+<p class="small">Anas Maqsood · Code: github.com/itsanasmaqsood/reseat-voice · Live: reseat-app.vercel.app</p></section>
+
+<section><div class="k">The problem</div><h2>Empty berths leave while people wait on the platform</h2>
+<ul><li>A confirmed <b>Tatkal</b> ticket refunds <b>₹0</b> when cancelled, at any time.</li>
+<li>Any confirmed ticket cancelled <b>within 4 hours</b> of departure also refunds ₹0.</li>
+<li>So cancelling and simply not showing up pay the same: nothing. Nobody tells the railway.</li>
+<li>The berth stays "sold" and travels empty, while RAC and waitlisted passengers on the same train are refused.</li></ul>
+<p class="small">Refund figures: Indian Railways (Refund of Fares) Rules 2015 and IRCTC Tatkal rules.</p></section>
+
+<section><div class="k">Who has it</div><h2>The passengers least able to fill a form</h2>
+<ul><li>Daily-wage and migrant workers going home, booking Tatkal at the last minute.</li>
+<li>Elderly passengers in small towns who depend on an agent or a relative for anything online.</li>
+<li>Families whose plans change: illness, exams, a cancelled job.</li>
+<li>On the other side: RAC and waitlisted passengers who would take that berth.</li></ul>
+<p>They already call someone for help. They don't navigate menus, PNR forms or English screens.</p></section>
+
+<section><div class="k">The solution</div><h2>One conversation, three turns, no forms</h2>
+<table><tr><th>Passenger says</th><th>ReSeat does</th></tr>
+<tr><td>"Meri ticket waapas karni hai, PNR 4527891023" (digits, Hindi number words, or Devanagari)</td><td>Finds the booking and reads back train, date, coach and berth.</td></tr>
+<tr><td>(listens)</td><td>Says both numbers aloud: "If you cancel: ₹0. If you give it back: ₹1,100 (₹0 ordinary refund + ₹1,100 pilot bonus)."</td></tr>
+<tr><td>"Haan" / "Nahi"</td><td>Haan: the berth returns to the railway's own waiting list; a reference number is spoken and shown. Nahi: nothing changes. A "nahi" always wins over a "haan".</td></tr></table>
+<p class="small">Nothing passes between passengers. It is not a ticket transfer: the railway re-allocates from its own queue.</p></section>
+
+<section><div class="k">Why voice comes first</div><h2>Voice is the product, not a feature on top</h2>
+<ul><li>The people who lose the most money here are the least comfortable with apps and English.</li>
+<li>The whole task (identify the ticket, understand the money, decide) fits in a short spoken exchange.</li>
+<li>It works where typing fails: on a moving train, at a station, with low literacy or poor eyesight.</li>
+<li>The same conversation can run over a plain phone call (IVR), reaching feature-phone users.</li></ul></section>
+
+<section><div class="k">What works today (prototype)</div><h2>Working end to end, no API keys</h2>
+<ul><li>Hindi and English speech recognition and spoken replies, in the browser (Web Speech API).</li>
+<li>PNR understood from numerals, "चार पाँच दो…", "char paanch do…", "double nine", or Devanagari digits.</li>
+<li>Real refund rules in code. The pilot bonus is reserved from a finite fund <b>before</b> it is spoken, so it never promises money that isn't there.</li>
+<li>Explains every failure aloud: waitlisted ticket, unknown PNR, chart already prepared.</li>
+<li>84 automated tests. Starts with <b>docker compose up</b>. Typing fallback for browsers without speech.</li></ul>
+<p class="small">All passengers, PNRs and fares in the prototype are synthetic.</p></section>
+
+<section><div class="k">Addressable market</div><h2>Large, daily, and measurable</h2>
+<table><tr><th>Measure</th><th>Rough size (estimate)</th></tr>
+<tr><td>Indian Railways passengers</td><td>About 2 crore journeys a day (public annual figures, roughly 700 crore a year)</td></tr>
+<tr><td>Reserved tickets booked online via IRCTC</td><td>Over 10 lakh tickets a day (public reports)</td></tr>
+<tr><td>Tatkal and last-minute confirmed tickets</td><td>A significant share of reserved bookings on busy routes</td></tr>
+<tr><td>Our working assumption</td><td>If 1–2% of confirmed passengers on busy routes don't travel, that is lakhs of empty berths a month</td></tr></table>
+<p class="small">These are estimates from public figures, not railway data. Step one of the pilot is measuring the real no-show rate.</p>
+<p>Who pays: Indian Railways (fuller trains, better allocation) and, in the pilot, a funded early-return budget.</p></section>
+
+<section><div class="k">Third-party dependencies and risks</div><h2>What ReSeat depends on, and what it costs</h2>
+<table><tr><th>Dependency</th><th>Cost / availability</th><th>Risk and fallback</th></tr>
+<tr><td>Browser Web Speech API (today)</td><td>Free, no key</td><td>Best in Chrome/Edge, absent in Firefox, Hindi accuracy varies. Fallback: typing.</td></tr>
+<tr><td>Bhashini (Govt. of India) speech APIs</td><td>Free public APIs, 22 languages</td><td>Rate limits and uptime. Planned for more languages.</td></tr>
+<tr><td>Sarvam AI or similar Indic speech API</td><td>Paid, per minute of audio</td><td>Cost grows with usage. Used only if Bhashini quality is not enough.</td></tr>
+<tr><td>Telephony / IVR provider</td><td>Paid, per call-minute</td><td>Needed for feature phones. Could run inside the existing 139 helpline instead.</td></tr>
+<tr><td>IRCTC / CRIS reservation system</td><td>Needs an official integration</td><td><b>Biggest risk.</b> Without it, this stays a prototype. The pilot needs a partnership.</td></tr>
+<tr><td>Refund-rule change for the bonus</td><td>Policy decision</td><td>Without it, ReSeat still returns berths and pays the ordinary refund, with no bonus.</td></tr></table></section>
+
+<section><div class="k">Go-to-market</div><h2>Start inside the railway's own channels</h2>
+<ol><li><b>Pilot:</b> 10 busy routes, 3 months, with a fixed early-return fund. Measure no-shows before and after.</li>
+<li><b>Channel 1:</b> add "return my berth" as a voice option in Rail Madad and the 139 helpline, which passengers already call.</li>
+<li><b>Channel 2:</b> a voice button in the IRCTC app next to Cancel.</li>
+<li><b>Channel 3:</b> station kiosks and booking agents, so people who book through agents can return through them too.</li></ol>
+<p><b>Pilot targets:</b> 20% of would-be no-show berths returned before chart preparation · 70% of returns completed fully by voice · every returned berth re-allocated.</p></section>
+
+<section><div class="k">Main risk and what is next</div><h2>Honest limits</h2>
+<ul><li><b>Misuse:</b> booking berths only to return them for a bonus. The bonus is capped at the fare paid and funded by a finite pilot. Fraud control is not built yet and needs railway data.</li>
+<li><b>Recognition quality</b> for strong accents and noisy stations: move to Indic speech models, and always read the PNR back before acting.</li>
+<li><b>Next:</b> phone-call (IVR) version; Tamil, Bengali and Telugu; real reservation-system integration; fraud checks.</li></ul>
+<p class="small">ReSeat is an independent prototype. It is not affiliated with Indian Railways, IRCTC or any government body.</p></section>
+
+</body></html>

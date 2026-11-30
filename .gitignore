@@ -1,0 +1,44 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local artefacts
+.playwright-mcp/
+# Screenshots and scratch renders litter the root; the ignore is broad on
+# purpose. Product artwork is the exception — everything in public/art/ is a
+# shipped asset, and without this negation the whole asset pack would be
+# silently dropped from the build.
+*.png
+!public/art/*.png
+
+.vercel
+
+# Recording notes. Local only — not part of the submission.
+SCRIPT.local.md
+*.local.md
+recording/
+.env*
+
+.vercel
+.env

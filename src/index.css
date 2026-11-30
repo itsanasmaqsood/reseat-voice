@@ -1,0 +1,367 @@
+@import "tailwindcss";
+
+/* ===========================================================================
+   RESEAT — DESIGN SYSTEM
+
+   One place for every token. No component may invent a colour, radius, shadow
+   or type size.
+
+   Palette is the supplied brand: a strong blue, a signal yellow, and two
+   lighter blues for support and washes. Deliberately not any railway or
+   booking service's palette — this is an independent prototype and must never
+   be mistaken for an official service.
+   =========================================================================== */
+
+@theme {
+  /* --- Ink -------------------------------------------------------------
+     Four tiers, and every one of them clears WCAG AA for normal text on
+     both grounds this product uses — white and the #f4f6fb tint. The two
+     faint tiers used to be #8a8aa0 and #b4b4c6, which measured 3.1:1 and
+     2.0:1: pretty on a designer's monitor and unreadable on a phone in
+     daylight, which is where a railway product is actually read. They are
+     darker now. The tonal hierarchy survives because the gap between the
+     tiers is what carries it, not their absolute lightness.
+
+     Measured on white / on #f4f6fb:
+       ink    17.6 / 16.2      ink-3   6.8 / 6.3
+       ink-2   7.9 /  7.3      ink-4   5.0 / 4.7                        */
+  --color-ink: #17172b;
+  --color-ink-2: #56566f;
+  --color-ink-3: #5a5a68;
+  --color-ink-4: #6e6e79;
+
+  /* --- Ground ----------------------------------------------------------
+     White, like the reference. Depth comes from hairlines, not from tinted
+     paper.                                                                */
+  --color-canvas: #ffffff;
+  --color-canvas-2: #f4f6fb;
+  --color-surface: #ffffff;
+  --color-line: #e7e9f2;
+  --color-line-2: #d3d8e8;
+
+  /* --- Brand: blue -----------------------------------------------------
+     Every primary action. The only colour that carries white text.
+
+     Sampled from the identity itself — the blue of the app-icon tile and the
+     navy of the train livery — rather than chosen alongside it. A palette that
+     is merely close to the logo is worse than one that is either identical or
+     openly different: the eye reads near-misses as a printing error.
+
+     The old #2874f0 also failed contrast: white on it is 4.3:1, under the 4.5
+     needed for body text. This blue is 5.2:1, so the primary button is legible
+     as well as correct.
+
+     brand-deep exists because the mid blue is too light for body text on
+     white — it is used wherever blue has to be read rather than pressed.  */
+  --color-brand: #0c60fc;
+  --color-brand-hover: #0a4fd4;
+  --color-brand-deep: #0c3054;
+  --color-brand-soft: #e9f0ff;
+  --color-brand-line: #b9d0ff;
+
+  /* --- Sky: mid blue --------------------------------------------------- */
+  --color-sky: #5faed8;
+  --color-sky-deep: #23678b;
+  --color-sky-soft: #e9f4fb;
+  --color-sky-line: #bee0f1;
+
+  /* --- Aqua: pale cyan -------------------------------------------------
+     Backgrounds and washes only. Never a text colour.                     */
+  --color-aqua: #9bdce9;
+  --color-aqua-soft: #ecf9fc;
+  --color-aqua-line: #c5ecf3;
+
+  /* --- Accent: signal yellow -------------------------------------------
+     Reserved for one meaning: a seat that has been handed back. Using it
+     anywhere else destroys the only cue that matters on a results screen.
+
+     Sampled from the arrow in the mark: amber, not lemon. The two do not sit
+     together — beside #fccc0c the old #ffe11b reads as a faded print of it.
+
+     `accent` is a FILL. Yellow on white is ~1.7:1, so text uses accent-deep. */
+  --color-accent: #fccc0c;
+  --color-accent-deep: #6b4e00;
+  --color-accent-soft: #fff7dd;
+  --color-accent-line: #ffdf80;
+
+  /* --- Negative --------------------------------------------------------- */
+  --color-danger: #d1453b;
+  --color-danger-deep: #9b2f27;
+  --color-danger-soft: #fdeeec;
+  --color-danger-line: #f4c8c3;
+
+  /* --- Type ------------------------------------------------------------
+     One family. The reference uses Inter at 700 with tight tracking, and
+     for a product read by a 16-year-old and a 60-year-old, one very legible
+     sans beats a display pairing.                                          */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* --- Radius ----------------------------------------------------------- */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+  --radius-2xl: 34px;
+
+  /* --- Elevation --------------------------------------------------------- */
+  --shadow-xs: 0 1px 2px rgba(23, 23, 43, 0.05);
+  --shadow-sm: 0 2px 6px rgba(23, 23, 43, 0.06);
+  --shadow-md: 0 10px 28px -10px rgba(23, 23, 43, 0.14);
+  --shadow-lg: 0 26px 60px -18px rgba(23, 23, 43, 0.22);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ===========================================================================
+   BASE
+   =========================================================================== */
+
+html {
+  /* Reserve the scrollbar's width whether or not this page needs one.
+     Flow steps are sized to exactly one screen and so have no scrollbar, while
+     /how and /help do — without a stable gutter the centred column jumps ~8px
+     sideways every time you move between them, which reads as the layout being
+     loose rather than as a browser detail. */
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+
+/* Money, times, PNRs, berth numbers — anything that must not shift width. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Headlines: heavy and tight, the way the reference sets them. */
+.display {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+}
+
+/* ===========================================================================
+   MOTION — each animation confirms a state change; none delays input.
+   =========================================================================== */
+
+@keyframes r-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes r-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes r-pop {
+  0%   { opacity: 0; transform: scale(0.92); }
+  60%  { transform: scale(1.02); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes r-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+@keyframes r-shimmer {
+  from { background-position: -200% 0; }
+  to   { background-position: 200% 0; }
+}
+@keyframes r-sweep {
+  from { transform: translateX(-110%); }
+  to   { transform: translateX(210%); }
+}
+@keyframes r-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+/* The train crosses the stage left to right and loops. Starting and ending
+   fully off-screen means the loop point is never visible. */
+@keyframes r-travel {
+  from { transform: translate3d(-50vw, 0, 0); }
+  to   { transform: translate3d(105vw, 0, 0); }
+}
+
+/* Clouds cross far more slowly than the train — that gap is the depth. */
+@keyframes r-cloud {
+  from { transform: translate3d(-20vw, 0, 0); }
+  to   { transform: translate3d(120vw, 0, 0); }
+}
+
+@keyframes r-wheel {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Smoke drifts back over the carriages and fades as it rises. */
+@keyframes r-puff {
+  0%   { opacity: 0;    transform: translate(0, 0) scale(0.4); }
+  20%  { opacity: 0.85; }
+  100% { opacity: 0;    transform: translate(58px, -26px) scale(1.7); }
+}
+
+/* A light sweeps across a control once, on hover. Cheap, and it makes a
+   two-line link feel like something that responds rather than something that
+   merely changes colour. */
+@keyframes r-sheen {
+  from { transform: translateX(0);    opacity: 0; }
+  18%  {                              opacity: 1; }
+  to   { transform: translateX(360%); opacity: 0; }
+}
+
+@keyframes r-drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(2%, -3%) scale(1.06); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+.r-rise  { animation: r-rise 500ms var(--ease-out-soft) both; }
+.r-fade  { animation: r-fade 500ms ease-out both; }
+.r-pop   { animation: r-pop 450ms var(--ease-out-soft) both; }
+.r-pulse { animation: r-pulse 1.8s ease-in-out infinite; }
+.r-float { animation: r-float 5s ease-in-out infinite; }
+.r-drift { animation: r-drift 18s ease-in-out infinite; }
+
+.r-travel   { animation: r-travel 26s linear infinite; }
+.r-cloud    { animation-name: r-cloud; animation-timing-function: linear;
+              animation-iteration-count: infinite; }
+.r-puff     { animation: r-puff 3.3s ease-out infinite; }
+/* transform-box keeps each wheel spinning about its own centre, not the SVG's. */
+.r-wheel    { animation: r-wheel 1.5s linear infinite;
+              transform-origin: center; transform-box: fill-box; }
+
+/* The scrolling middle of a flow step. A default desktop scrollbar inside a
+   640px card reads as a browser artefact sitting on the design; this is the
+   same affordance at the weight of a hairline. */
+.r-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-2) transparent;
+}
+.r-scroll::-webkit-scrollbar { width: 6px; }
+.r-scroll::-webkit-scrollbar-track { background: transparent; }
+.r-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-line-2);
+  border-radius: 999px;
+}
+.r-scroll:hover::-webkit-scrollbar-thumb { background: var(--color-ink-4); }
+
+.r-sheen { position: relative; overflow: hidden; }
+.r-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: -55%;
+  width: 42%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.72) 50%,
+    transparent 100%
+  );
+}
+.r-sheen:hover::after { animation: r-sheen 720ms var(--ease-out-soft); }
+
+.r-stagger > * { animation: r-rise 500ms var(--ease-out-soft) both; }
+.r-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.r-stagger > *:nth-child(2) { animation-delay: 70ms; }
+.r-stagger > *:nth-child(3) { animation-delay: 140ms; }
+.r-stagger > *:nth-child(4) { animation-delay: 210ms; }
+.r-stagger > *:nth-child(5) { animation-delay: 280ms; }
+.r-stagger > *:nth-child(6) { animation-delay: 350ms; }
+
+.r-skeleton {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-canvas-2) 25%,
+    #e9ecf5 37%,
+    var(--color-canvas-2) 63%
+  );
+  background-size: 200% 100%;
+  animation: r-shimmer 1.4s linear infinite;
+}
+
+/* Used once, while a PNR is being checked. */
+.r-scan::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(40, 116, 240, 0.12), transparent);
+  animation: r-sweep 1.15s var(--ease-out-soft) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .r-rise, .r-fade, .r-pop, .r-pulse, .r-float, .r-drift,
+  .r-travel, .r-cloud, .r-puff, .r-wheel,
+  .r-stagger > *, .r-skeleton, .r-scan::after, .r-sheen:hover::after {
+    animation: none !important;
+  }
+  .r-scan::after { display: none; }
+  /* Park the train in view rather than leaving it frozen off-stage. */
+  .r-travel { transform: translate3d(30vw, 0, 0); }
+  * { transition-duration: 1ms !important; }
+}
+
+/* ===========================================================================
+   PRIMITIVES
+   =========================================================================== */
+
+/* The perforation of a physical ticket stub. */
+.r-perforate {
+  background-image: radial-gradient(
+    circle at 3px 50%,
+    var(--color-canvas) 3px,
+    transparent 3.5px
+  );
+  background-size: 14px 100%;
+}
+
+input[type="range"] {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-line);
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--color-brand);
+  border: 3px solid #fff;
+  box-shadow: var(--shadow-sm);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--color-brand);
+  border: 3px solid #fff;
+}
