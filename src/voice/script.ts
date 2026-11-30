@@ -78,18 +78,8 @@ function when(lang: VoiceLang, ms: number): string {
 }
 
 export const say = {
-  greet: (l: VoiceLang, trips: BookedTicket[]) => {
-    const cities = trips
-      .filter((t) => t.bookingStatus === 'CONFIRMED')
-      .map((t) => {
-        const tr = findTrain(t.trainId)
-        return tr ? city(l, tr.toCode) : t.trainId
-      })
-    const list = cities.length > 1 ? `${cities.slice(0, -1).join(', ')} ${l === 'hi' ? 'और' : 'and'} ${cities.at(-1)}` : cities.join('')
-    return l === 'hi'
-      ? `हेलो, मैं रीसीट हूँ। आपके नाम पर ${cities.length} कन्फ़र्म टिकट हैं: ${list} की। कौन सी यात्रा नहीं कर पाएँगे? बस शहर का नाम बोलिए, या कुछ भी पूछिए।`
-      : `Hello, I'm ReSeat. You have ${cities.length} confirmed tickets: to ${list}. Which trip can't you make? Just say the city, or ask me anything.`
-  },
+  greet: (l: VoiceLang) =>
+    l === 'hi' ? 'हेलो, मैं रीसीट हूँ। बताइए, क्या मदद चाहिए?' : "Hello, I'm ReSeat. How can I help?",
 
   didNotCatch: (l: VoiceLang) =>
     l === 'hi'

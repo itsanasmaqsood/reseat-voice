@@ -20,8 +20,8 @@ const MAX_SILENT_RETRIES = 1
 
 /** What the passenger "says" in demo mode: one natural call, start to finish. */
 const DEMO_LINES = {
-  hi: ['आप कौन हो?', 'मैं कल मुंबई नहीं जा पाऊँगा, कितना पैसा मिलेगा?', 'कब तक लौटा सकते हैं?', 'हाँ, बर्थ लौटा दो'],
-  en: ['Who are you?', "I can't go to Mumbai tomorrow, how much will I get?", 'Until when can I return it?', 'Yes, give the berth back'],
+  hi: ['मैं कल मुंबई नहीं जा पाऊँगा, कितना पैसा मिलेगा?', 'हाँ, बर्थ लौटा दो'],
+  en: ["I can't go to Mumbai tomorrow, how much will I get?", 'Yes, give the berth back'],
 }
 
 export function Voice({ demo = false }: { demo?: boolean }) {
@@ -118,7 +118,7 @@ export function Voice({ demo = false }: { demo?: boolean }) {
     if (talk) return `${chat(lang, talk)} ${askMore(lang, false)}`
     if (isAsking(text)) return `${chat(lang, 'offTopic')} ${askMore(lang, false)}`
     missed.current += 1
-    return missed.current % 2 ? say.didNotCatch(lang) : say.greet(lang, myTrips(Date.now()))
+    return missed.current % 2 ? say.didNotCatch(lang) : say.greet(lang)
   }
 
   async function handle(text: string) {
@@ -180,7 +180,7 @@ export function Voice({ demo = false }: { demo?: boolean }) {
     missed.current = 0
     demoQueue.current = demo ? [...DEMO_LINES[langRef.current]] : []
     go('askPnr')
-    void appSays(say.greet(lang, myTrips(Date.now())), true)
+    void appSays(say.greet(lang), true)
   }
 
   function submitTyped(e: FormEvent) {
