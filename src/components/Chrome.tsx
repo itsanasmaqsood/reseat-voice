@@ -62,9 +62,8 @@ function LangToggle() {
 }
 
 const NAV = [
-  { to: '/', label: 'Speak' },
+  { to: '/speak', label: 'Speak' },
   { to: '/how', label: 'How it works' },
-  { to: '/about', label: 'About' },
   { to: '/release', label: 'Hand back a seat' },
 ]
 

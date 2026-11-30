@@ -18,11 +18,11 @@ No tapping through forms. Typing is there only as a fallback.
 docker compose up
 ```
 
-Open http://localhost:8080 **in Chrome or Edge** and allow the microphone.
+Open http://localhost:8080 **in Chrome or Edge**, press **"Give back my berth by voice"** (or open `/#/speak`), and allow the microphone.
 
 - **No API keys and no `.env` needed.** Speech recognition and speech output use the browser's built-in Web Speech API. `.env.example` lists the only optional variable (`PORT`).
 - Firefox has no speech recognition. The app says so and offers typing instead.
-- Live demo: https://reseat-app.vercel.app
+- Live demo: https://reseat-app.vercel.app (voice screen: https://reseat-app.vercel.app/#/speak)
 
 Without Docker:
 

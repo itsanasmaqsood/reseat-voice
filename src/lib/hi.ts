@@ -16,6 +16,8 @@ export const HI: Record<string, string> = {
   /* ---------- chrome, navigation, errors ---------- */
   'How it works': 'यह कैसे काम करता है',
   Speak: 'बोलिए',
+  'Just say your PNR · Hindi or English': 'बस अपना PNR बोलिए · हिंदी या अंग्रेज़ी',
+  'Give back my berth by voice': 'बोलकर बर्थ लौटाइए',
   About: 'परिचय',
   'Find a seat': 'सीट खोजें',
   'Hand back a seat': 'सीट वापस करें',

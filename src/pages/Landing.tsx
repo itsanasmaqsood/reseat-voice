@@ -92,6 +92,17 @@ function DoorChoice() {
   const t = useT()
   return (
     <div className="r-rise grid w-full max-w-[740px] gap-2.5 sm:grid-cols-2 sm:gap-3.5">
+      {/* Voice first: the main way in, above the typed flows. */}
+      <div className="sm:col-span-2">
+        <Door
+          to="/speak"
+          tone="brand"
+          art="./art/door-speak.png"
+          icon={<Ticket size={22} />}
+          situation={t('Just say your PNR · Hindi or English')}
+          action={t('Give back my berth by voice')}
+        />
+      </div>
       <Door
         to="/release"
         tone="accent"
