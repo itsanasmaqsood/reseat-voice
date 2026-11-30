@@ -39,14 +39,15 @@ const LangContext = createContext<{
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
     try {
-      const stored = localStorage.getItem(KEY) === 'hi' ? 'hi' : 'en'
+      // Hindi unless the visitor chose English: the people this is for read Hindi first.
+      const stored = localStorage.getItem(KEY) === 'en' ? 'en' : 'hi'
       // Synchronously, not in the effect below: the effect runs after the
       // first paint, so a Hindi page would render its dates in English once
       // and never re-render to correct them.
       setDateLocale(stored === 'hi' ? 'hi-IN' : 'en-IN')
       return stored
     } catch {
-      return 'en'
+      return 'hi'
     }
   })
 

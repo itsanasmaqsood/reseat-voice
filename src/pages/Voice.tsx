@@ -25,12 +25,11 @@ const DEMO_LINES = {
 }
 
 export function Voice({ demo = false }: { demo?: boolean }) {
-  // One language switch for the whole site (the header's). This screen opens in Hindi.
+  // One language switch for the whole site (the header's). Hindi unless the visitor picked English.
   const { lang: uiLang, setLang: setUiLang } = useLang()
   const lang: VoiceLang = uiLang === 'hi' ? 'hi' : 'en'
   const langRef = useRef<VoiceLang>(lang)
   langRef.current = lang
-  useEffect(() => setUiLang('hi'), []) // eslint-disable-line react-hooks/exhaustive-deps
   const setLang = (l: VoiceLang) => {
     langRef.current = l
     setUiLang(l)
@@ -47,6 +46,17 @@ export function Voice({ demo = false }: { demo?: boolean }) {
   const missed = useRef(0)
   const sayTurn = useRef(0)
   const demoQueue = useRef<string[]>([])
+  const alive = useRef(true)
+  // Leaving the screen ends the call: no voice may keep talking from a page that is gone.
+  useEffect(() => {
+    alive.current = true
+    return () => {
+      alive.current = false
+      sayTurn.current += 1
+      demoQueue.current = []
+      window.speechSynthesis?.cancel()
+    }
+  }, [])
   const phaseRef = useRef<Phase>('idle')
   const offerRef = useRef<Offer | null>(null)
   const logEnd = useRef<HTMLDivElement>(null)
@@ -62,6 +72,7 @@ export function Voice({ demo = false }: { demo?: boolean }) {
   }
 
   async function appSays(text: string, thenListen: boolean, l: VoiceLang = langRef.current) {
+    if (!alive.current) return
     lastSaid.current = text
     setLog((log) => [...log, { who: 'app', text }])
     const turn = ++sayTurn.current
