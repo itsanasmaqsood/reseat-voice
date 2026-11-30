@@ -8,81 +8,20 @@ import { Search as SearchIcon } from './components/icons'
 
 import { Landing } from './pages/Landing'
 import { Voice } from './pages/Voice'
-import { How } from './pages/How'
-import { Help } from './pages/Help'
-import { Disclosure } from './pages/Disclosure'
-import { Trips } from './pages/Trips'
-
-import { AddTicket } from './pages/release/AddTicket'
-import { Verify } from './pages/release/Verify'
-import { Otp } from './pages/release/Otp'
-import { Value } from './pages/release/Value'
-import { Confirm } from './pages/release/Confirm'
-import { Status } from './pages/release/Status'
-
-import { Search } from './pages/find/Search'
-import { Results } from './pages/find/Results'
-import { Details } from './pages/find/Details'
-import { Passenger } from './pages/find/Passenger'
-import { Payment } from './pages/find/Payment'
-import { Success } from './pages/find/Success'
 
 /**
  * Route table.
  *
- * Flat and explicit — with seventeen routes there is nothing a nested router
- * would buy that a lookup does not, and this way every URL in the product is
- * visible in one place.
+ * Two screens: the landing page and the voice conversation.
  */
 function Route(): ReactNode {
   const { path } = useRouter()
-
-  // Status is addressable by reference so an older release can be
-  // reopened from My trips without losing which one was meant.
-  if (path.startsWith('/release/status/')) {
-    return <Status reference={decodeURIComponent(path.slice('/release/status/'.length))} />
-  }
 
   switch (path) {
     case '/':
       return <Landing />
     case '/speak':
       return <Voice />
-    case '/how':
-      return <How />
-    case '/help':
-      return <Help />
-    case '/disclosure':
-      return <Disclosure />
-    case '/trips':
-      return <Trips />
-
-    case '/release':
-      return <AddTicket />
-    case '/release/verify':
-      return <Verify />
-    case '/release/otp':
-      return <Otp />
-    case '/release/value':
-      return <Value />
-    case '/release/confirm':
-      return <Confirm />
-    case '/release/status':
-      return <Status />
-
-    case '/find':
-      return <Search />
-    case '/find/results':
-      return <Results />
-    case '/find/ticket':
-      return <Details />
-    case '/find/passenger':
-      return <Passenger />
-    case '/find/payment':
-      return <Payment />
-    case '/find/success':
-      return <Success />
-
     default:
       return <NotFound path={path} />
   }
@@ -100,7 +39,7 @@ function NotFound({ path }: { path: string }) {
             <ButtonLink to="/" variant="secondary">
               {t('Go home')}
             </ButtonLink>
-            <ButtonLink to="/find">{t('Find a seat')}</ButtonLink>
+            <ButtonLink to="/speak">{t('Speak')}</ButtonLink>
           </div>
         }
       >

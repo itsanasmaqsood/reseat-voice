@@ -13,6 +13,10 @@
  * readable instead of disappearing.
  */
 export const HI: Record<string, string> = {
+  'Home': 'होम',
+  'Give back by voice': 'बोलकर लौटाइए',
+  'Give back a train berth you can’t use, just by speaking.': 'जिस ट्रेन बर्थ का इस्तेमाल नहीं होगा, उसे बस बोलकर लौटाइए।',
+
   /* ---------- chrome, navigation, errors ---------- */
   'How it works': 'यह कैसे काम करता है',
   Speak: 'बोलिए',
