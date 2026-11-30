@@ -62,12 +62,13 @@ function LangToggle() {
 }
 
 const NAV = [
-  { to: '/', label: 'Home' },
   { to: '/speak', label: 'Speak' },
+  { to: '/how', label: 'How it works' },
+  { to: '/release', label: 'Hand back a seat' },
 ]
 
 /** Everything reachable from the footer, including what the header no longer shows. */
-const FOOTER_NAV = NAV
+const FOOTER_NAV = [...NAV, { to: '/trips', label: 'My trips' }]
 
 /**
  * The lockup: the mark, then the name set two-tone the way the identity does it
@@ -184,6 +185,13 @@ export function Header() {
                       You are signed in as a demo user. No account exists and nothing is stored
                       outside this browser.
                     </p>
+                    <Link
+                      to="/trips"
+                      role="menuitem"
+                      className="block rounded-sm px-3 py-2.5 text-[14.5px] font-semibold text-ink no-underline hover:bg-canvas-2"
+                    >
+                      {t('My trips')}
+                    </Link>
                     <button
                       type="button"
                       role="menuitem"
@@ -201,8 +209,8 @@ export function Header() {
               </div>
 
               <div className="hidden lg:block">
-                <ButtonLink to="/speak" size="sm">
-                  {t('Give back by voice')}
+                <ButtonLink to="/release" size="sm">
+                  {t('Hand back a seat')}
                 </ButtonLink>
               </div>
 
@@ -236,7 +244,7 @@ export function Header() {
           {/* The phone menu keeps all of them: it is the only navigation a
               phone has, so nothing can be left to a footer nobody scrolls to. */}
           <nav className="r-stagger flex flex-1 flex-col gap-1 overflow-y-auto p-5" aria-label="Main">
-            {FOOTER_NAV.map((item) => (
+            {[...FOOTER_NAV, { to: '/help', label: 'Help' }].map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
@@ -283,7 +291,7 @@ export function Footer() {
             <div className="max-w-[34ch]">
               <Wordmark size="sm" />
               <p className="mt-3 text-[14.5px] leading-relaxed text-ink-2">
-                {t('Give back a train berth you can’t use, just by speaking.')}
+                {t('A seat someone can no longer use, found by someone who needs it.')}
               </p>
             </div>
             <nav aria-label="Footer" className="flex gap-12">
@@ -301,11 +309,28 @@ export function Footer() {
                   </Link>
                 ))}
               </div>
+              <div className="flex flex-col gap-2.5">
+                <p className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">
+                  {t('About')}
+                </p>
+                <Link
+                  to="/help"
+                  className="inline-flex min-h-[24px] items-center text-[14.5px] font-semibold text-ink-2 no-underline hover:text-ink"
+                >
+                  {t('Help & FAQ')}
+                </Link>
+                <Link
+                  to="/disclosure"
+                  className="inline-flex min-h-[24px] items-center text-[14.5px] font-semibold text-ink-2 no-underline hover:text-ink"
+                >
+                  {t('What is real')}
+                </Link>
+              </div>
             </nav>
           </div>
 
           <p className="border-t border-line pt-6 text-[12.5px] leading-relaxed text-ink-3">
-            {t('ReSeat is an independent product prototype built for the India Runs on Voice hackathon. It is not affiliated with, endorsed by, or connected to Indian Railways, IRCTC, or any government body. Every passenger, PNR, berth, identity document, fare and payment shown is synthetic. Nothing here books, cancels, or alters a real ticket.')}
+            {t('ReSeat is an independent product prototype built for a design exercise. It is not affiliated with, endorsed by, or connected to Indian Railways, IRCTC, or any government body. Every passenger, PNR, berth, identity document, fare and payment shown is synthetic. Nothing here books, cancels, or alters a real ticket.')}
           </p>
         </div>
       </Container>

@@ -13,6 +13,13 @@ ReSeat lets the passenger **give the berth back by speaking**, in Hindi or Engli
 
 No tapping through forms. Typing is there only as a fallback.
 
+## Two ways in
+
+- **Voice (primary):** `/#/speak`. For people who can't or don't want to read and type. Everything above, by speaking.
+- **Typed screens**, same rules, for people who prefer them:
+  - *Hand back a seat* (`/#/release`): PNR, OTP check, value, confirm, live status.
+  - *Find a seat* (`/#/find`): search a route, pick a returned berth, book it as a new ticket issued by the railway.
+
 ## Run it
 
 ```bash
