@@ -83,8 +83,8 @@ export const say = {
 
   didNotCatch: (l: VoiceLang) =>
     l === 'hi'
-      ? 'कौन सी टिकट, समझ नहीं आया। शहर का नाम बोलिए, जैसे मुंबई वाली।'
-      : "I didn't catch which ticket. Say the city, like 'the Mumbai one'.",
+      ? 'समझ नहीं आया। किस शहर की टिकट है, बताइए।'
+      : "I didn't catch that. Which city is the ticket for?",
 
   silence: (l: VoiceLang) =>
     l === 'hi' ? 'मुझे कुछ सुनाई नहीं दिया। फिर से बोलिए।' : "I didn't hear anything. Please try again.",
