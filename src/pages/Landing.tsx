@@ -4,6 +4,7 @@ import { Link } from '../lib/router'
 import { Badge, ButtonLink, Container, SectionHeading, cx } from '../components/ui'
 import { ArtTile } from '../components/ArtTile'
 import { HeroScene } from '../components/HeroScene'
+import { VoiceStory } from '../components/VoiceStory'
 import { ArrowDown, ArrowRight, Repeat, Seat, Shield, Ticket, Wallet } from '../components/icons'
 
 /**
@@ -24,6 +25,7 @@ export function Landing() {
   return (
     <>
       <Hero />
+      <VoiceStory />
       <HowItWorks />
       <WhyItWorks />
       <SystemProof />
@@ -82,6 +84,9 @@ function Hero() {
             {t(HERO_LINE)}
           </p>
           <DoorChoice />
+          <Link to="/demo" className="text-[14.5px] font-bold text-brand no-underline hover:underline">
+            ▶ {t('Watch a demo call, no mic needed')}
+          </Link>
         </div>
       </Container>
     </section>
@@ -99,7 +104,7 @@ function DoorChoice() {
           tone="brand"
           art="./art/door-speak.png"
           icon={<Ticket size={22} />}
-          situation={t('Just say your PNR · Hindi or English')}
+          situation={t('Just name your trip · Hindi or English')}
           action={t('Give back my berth by voice')}
         />
       </div>

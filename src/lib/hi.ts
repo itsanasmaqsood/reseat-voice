@@ -14,13 +14,14 @@
  */
 export const HI: Record<string, string> = {
   'Home': 'होम',
+  'Watch a demo call, no mic needed': 'बिना माइक, एक डेमो कॉल देखें',
   'Give back by voice': 'बोलकर लौटाइए',
   'Give back a train berth you can’t use, just by speaking.': 'जिस ट्रेन बर्थ का इस्तेमाल नहीं होगा, उसे बस बोलकर लौटाइए।',
 
   /* ---------- chrome, navigation, errors ---------- */
   'How it works': 'यह कैसे काम करता है',
   Speak: 'बोलिए',
-  'Just say your PNR · Hindi or English': 'बस अपना PNR बोलिए · हिंदी या अंग्रेज़ी',
+  'Just name your trip · Hindi or English': 'बस यात्रा का नाम बोलिए · हिंदी या अंग्रेज़ी',
   'Give back my berth by voice': 'बोलकर बर्थ लौटाइए',
   About: 'परिचय',
   'Find a seat': 'सीट खोजें',

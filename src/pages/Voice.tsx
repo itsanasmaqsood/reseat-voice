@@ -18,7 +18,13 @@ import { useSpeech, type ListenError } from '../voice/useSpeech'
 
 const MAX_SILENT_RETRIES = 1
 
-export function Voice() {
+/** What the passenger "says" in demo mode: one natural call, start to finish. */
+const DEMO_LINES = {
+  hi: ['आप कौन हो?', 'मैं कल मुंबई नहीं जा पाऊँगा, कितना पैसा मिलेगा?', 'कब तक लौटा सकते हैं?', 'हाँ, बर्थ लौटा दो'],
+  en: ['Who are you?', "I can't go to Mumbai tomorrow, how much will I get?", 'Until when can I return it?', 'Yes, give the berth back'],
+}
+
+export function Voice({ demo = false }: { demo?: boolean }) {
   // One language switch for the whole site (the header's). This screen opens in Hindi.
   const { lang: uiLang, setLang: setUiLang } = useLang()
   const lang: VoiceLang = uiLang === 'hi' ? 'hi' : 'en'
@@ -40,6 +46,7 @@ export function Voice() {
   const silent = useRef(0)
   const missed = useRef(0)
   const sayTurn = useRef(0)
+  const demoQueue = useRef<string[]>([])
   const phaseRef = useRef<Phase>('idle')
   const offerRef = useRef<Offer | null>(null)
   const logEnd = useRef<HTMLDivElement>(null)
@@ -61,6 +68,12 @@ export function Voice() {
     await speech.speak(text, SPEECH_LOCALE[l])
     // Interrupted (mic tapped, language switched): whoever interrupted owns the mic now.
     if (turn !== sayTurn.current) return
+    if (demo) {
+      // Demo: the passenger's next line appears as if spoken, so it runs with no microphone.
+      const next = demoQueue.current.shift()
+      if (thenListen && next) window.setTimeout(() => turn === sayTurn.current && void handle(next), 900)
+      return
+    }
     if (thenListen && speech.supported && !micProblem) void listenOnce()
   }
 
@@ -154,6 +167,7 @@ export function Voice() {
     setReference('')
     silent.current = 0
     missed.current = 0
+    demoQueue.current = demo ? [...DEMO_LINES[langRef.current]] : []
     go('askPnr')
     void appSays(say.greet(lang, myTrips(Date.now())), true)
   }
@@ -168,7 +182,11 @@ export function Voice() {
   }
 
   const finished = phase === 'done' || phase === 'kept'
-  const micLabel = speech.listening
+  const micLabel = demo
+    ? phase === 'idle' || finished
+      ? lang === 'hi' ? '▶ डेमो कॉल चलाएँ (माइक नहीं चाहिए)' : '▶ Play a demo call (no mic needed)'
+      : speech.speaking ? (lang === 'hi' ? 'रीसीट बोल रहा है…' : 'ReSeat is speaking…') : lang === 'hi' ? 'यात्री बोल रहा है…' : 'Passenger is speaking…'
+    : speech.listening
     ? lang === 'hi' ? 'सुन रहा हूँ…' : 'Listening…'
     : speech.speaking
       ? lang === 'hi' ? 'बोल रहा हूँ… बीच में बोलने के लिए दबाएँ' : 'Speaking… tap to interrupt'
@@ -178,6 +196,7 @@ export function Voice() {
 
   function onMic() {
     if (phase === 'idle' || finished) return start()
+    if (demo) return
     if (speech.listening) return speech.stop()
     // Tapping while ReSeat talks interrupts it and listens straight away.
     sayTurn.current += 1
