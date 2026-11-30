@@ -21,7 +21,7 @@ export interface ViewProps {
   listening: boolean
   speaking: boolean
   supported: boolean
-  micBlocked: boolean
+  micProblem: 'no-speech' | 'not-allowed' | 'no-mic' | 'service' | 'unsupported' | 'other' | null
   micLabel: string
   onMic: () => void
   chips: string[]
@@ -122,6 +122,14 @@ function Chips({ v, dark }: { v: ViewProps; dark?: boolean }) {
   )
 }
 
+const isEdge = typeof navigator !== 'undefined' && navigator.userAgent.includes('Edg/')
+
+const MIC_HELP: Record<string, [string, string]> = {
+  'not-allowed': ['माइक की अनुमति नहीं मिली। एड्रेस बार में ताले वाले निशान से माइक की अनुमति दीजिए, फिर माइक दबाइए।', 'Microphone permission was denied. Allow it from the lock icon in the address bar, then press the mic.'],
+  'no-mic': ['कोई माइक नहीं मिला। माइक या हेडफ़ोन लगाइए, फिर माइक दबाइए।', 'No microphone found. Plug in a mic or headset, then press the mic.'],
+  service: ['यह ब्राउज़र अभी आवाज़ नहीं पहचान पा रहा। Google Chrome में खोलिए, या नीचे टाइप कीजिए।', 'This browser’s speech service isn’t responding. Open in Google Chrome, or type below.'],
+}
+
 function Notices({ v, dark }: { v: ViewProps; dark?: boolean }) {
   const hi = v.lang === 'hi'
   return (
@@ -131,9 +139,14 @@ function Notices({ v, dark }: { v: ViewProps; dark?: boolean }) {
           {hi ? 'इस ब्राउज़र में आवाज़ पहचान नहीं है। Chrome या Edge में खोलिए, या नीचे टाइप कीजिए।' : 'This browser has no speech recognition. Open in Chrome or Edge, or type below.'}
         </p>
       )}
-      {v.micBlocked && (
+      {v.micProblem && v.micProblem in MIC_HELP && (
         <p role="alert" className={`text-center text-[13.5px] font-semibold ${dark ? 'text-red-200' : 'text-danger-deep'}`}>
-          {hi ? 'माइक की अनुमति नहीं मिली। एड्रेस बार से अनुमति दीजिए, या टाइप कीजिए।' : 'Microphone permission was denied. Allow it from the address bar, or type.'}
+          {MIC_HELP[v.micProblem][hi ? 0 : 1]}
+        </p>
+      )}
+      {isEdge && (
+        <p className={`text-center text-[12.5px] ${dark ? 'text-white/60' : 'text-ink-3'}`}>
+          {hi ? 'हिंदी आवाज़ पहचान Google Chrome में सबसे अच्छी चलती है।' : 'Hindi recognition works best in Google Chrome.'}
         </p>
       )}
     </>
@@ -215,7 +228,7 @@ export function StageView(v: ViewProps) {
             <button
               type="button"
               onClick={v.onMic}
-              disabled={v.speaking || (!v.supported && active(v.phase))}
+              disabled={!v.supported && active(v.phase)}
               aria-label={v.micLabel}
               className={`relative grid size-36 place-items-center rounded-full shadow-[0_20px_60px_-10px_rgba(12,96,252,0.8)] transition-all duration-500 sm:size-40 ${
                 v.listening ? 'scale-105 bg-gradient-to-br from-red-400 to-danger' : 'r-breathe bg-gradient-to-br from-sky via-brand to-brand-deep'
@@ -331,7 +344,7 @@ export function MessengerView(v: ViewProps) {
               <button
                 type="button"
                 onClick={v.onMic}
-                disabled={v.speaking || (!v.supported && active(v.phase))}
+                disabled={!v.supported && active(v.phase)}
                 aria-label={v.micLabel}
                 className={`relative grid size-14 shrink-0 place-items-center rounded-full text-white shadow-md transition ${v.listening ? 'bg-danger' : 'bg-brand hover:bg-brand-hover'}`}
               >
@@ -398,7 +411,7 @@ export function JourneyView(v: ViewProps) {
             <button
               type="button"
               onClick={v.onMic}
-              disabled={v.speaking || (!v.supported && active(v.phase))}
+              disabled={!v.supported && active(v.phase)}
               aria-label={v.micLabel}
               className={`relative grid size-16 shrink-0 place-items-center rounded-full transition sm:size-20 ${v.listening ? 'bg-danger' : 'r-breathe bg-brand'}`}
             >

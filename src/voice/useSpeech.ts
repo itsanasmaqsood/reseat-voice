@@ -28,7 +28,7 @@ function makeRecognition(): Recognition | null {
   return Ctor ? new Ctor() : null
 }
 
-export type ListenError = 'no-speech' | 'not-allowed' | 'unsupported' | 'other'
+export type ListenError = 'no-speech' | 'not-allowed' | 'no-mic' | 'service' | 'unsupported' | 'other'
 
 export function useSpeech() {
   const [supported] = useState(() => typeof window !== 'undefined' && makeRecognition() !== null)
@@ -70,7 +70,16 @@ export function useSpeech() {
         setInterim(finalText + live)
       }
       rec.onerror = (e) => {
-        failed = e.error === 'no-speech' ? 'no-speech' : e.error === 'not-allowed' ? 'not-allowed' : 'other'
+        const map: Record<string, ListenError> = {
+          'no-speech': 'no-speech',
+          'not-allowed': 'not-allowed',
+          'audio-capture': 'no-mic',
+          // The browser's own recogniser is unreachable or refuses this language (common in Edge).
+          network: 'service',
+          'service-not-allowed': 'service',
+          'language-not-supported': 'service',
+        }
+        failed = map[e.error] ?? 'other'
       }
       rec.onend = () => {
         setListening(false)

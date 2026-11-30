@@ -35,7 +35,7 @@ export function Voice() {
   const [offer, setOffer] = useState<Offer | null>(null)
   const [reference, setReference] = useState('')
   const [typed, setTyped] = useState('')
-  const [micBlocked, setMicBlocked] = useState(false)
+  const [micProblem, setMicProblem] = useState<ListenError | null>(null)
   const lastSaid = useRef('')
   const silent = useRef(0)
   const missed = useRef(0)
@@ -57,7 +57,7 @@ export function Voice() {
     lastSaid.current = text
     setLog((log) => [...log, { who: 'app', text }])
     await speech.speak(text, SPEECH_LOCALE[l])
-    if (thenListen && speech.supported && !micBlocked) void listenOnce()
+    if (thenListen && speech.supported && !micProblem) void listenOnce()
   }
 
   async function listenOnce() {
@@ -65,11 +65,12 @@ export function Voice() {
     try {
       const heard = await speech.listen(SPEECH_LOCALE[lang])
       silent.current = 0
+      setMicProblem(null)
       void handle(heard)
     } catch (e) {
       const err = e as ListenError
-      if (err === 'not-allowed') {
-        setMicBlocked(true)
+      if (err === 'not-allowed' || err === 'no-mic' || err === 'service') {
+        setMicProblem(err)
         return
       }
       // Silence: ask once or twice, then wait for a tap instead of nagging.
@@ -164,7 +165,7 @@ export function Voice() {
   const micLabel = speech.listening
     ? lang === 'hi' ? 'सुन रहा हूँ…' : 'Listening…'
     : speech.speaking
-      ? lang === 'hi' ? 'बोल रहा हूँ…' : 'Speaking…'
+      ? lang === 'hi' ? 'बोल रहा हूँ… बीच में बोलने के लिए दबाएँ' : 'Speaking… tap to interrupt'
       : phase === 'idle' || finished
         ? lang === 'hi' ? 'बोलकर शुरू करें' : 'Tap and speak'
         : lang === 'hi' ? 'बोलने के लिए दबाएँ' : 'Tap to speak'
@@ -172,7 +173,9 @@ export function Voice() {
   function onMic() {
     if (phase === 'idle' || finished) return start()
     if (speech.listening) return speech.stop()
+    // Tapping while ReSeat talks interrupts it and listens straight away.
     speech.stop()
+    setMicProblem(null)
     void listenOnce()
   }
 
@@ -216,7 +219,7 @@ export function Voice() {
 
   const v: ViewProps = {
     lang, phase, log, interim: speech.interim, listening: speech.listening, speaking: speech.speaking,
-    supported: speech.supported, micBlocked, micLabel, onMic, chips, ask, typed, setTyped, submitTyped,
+    supported: speech.supported, micProblem, micLabel, onMic, chips, ask, typed, setTyped, submitTyped,
     offer, reference, trips, logEnd,
   }
   const View = design === 'b' ? MessengerView : design === 'c' ? JourneyView : StageView
