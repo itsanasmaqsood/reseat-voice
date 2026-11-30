@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent, type RefObject } from 'react'
+import { createPortal } from 'react-dom'
 import { findTrain, station } from '../domain/catalog'
 import { rupees } from '../domain/pricing'
 import type { BookedTicket } from '../domain/types'
@@ -183,7 +184,8 @@ function DoneBurst({ v }: { v: ViewProps }) {
   }, [])
   if (!open) return null
   const hi = v.lang === 'hi'
-  return (
+  // Portal: the ticket card animates with a transform, which would trap a fixed overlay inside it.
+  return createPortal(
     <div role="status" onClick={() => setOpen(false)} className="r-fade fixed inset-0 z-50 grid cursor-pointer place-items-center bg-ink/60 px-4 backdrop-blur-sm">
       <div className="r-pop flex w-full max-w-[360px] flex-col items-center gap-3 rounded-3xl bg-white px-6 py-8 text-center shadow-2xl">
         <div className="relative grid size-24 place-items-center">
@@ -196,7 +198,8 @@ function DoneBurst({ v }: { v: ViewProps }) {
         {v.offer && <p className="text-[30px] font-extrabold text-ink tnum">₹{Math.round(v.offer.total).toLocaleString('en-IN')}</p>}
         <p className="text-[14px] font-semibold text-ink-2">{hi ? 'आपके खाते में आएँगे · ' : 'coming to your account · '}<span className="tnum">{v.reference}</span></p>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
