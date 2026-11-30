@@ -11,7 +11,7 @@ table{border-collapse:collapse;width:100%;font-size:19px}td,th{border-bottom:1px
 
 <section><div class="k">India Runs on Voice · Public infrastructure and civic services</div>
 <h1>ReSeat</h1><p class="big">Give back a train berth you can't use, just by speaking.</p>
-<p>Say your PNR in Hindi or English. Hear what you get back. Say "haan". The berth goes to the next waitlisted passenger.</p>
+<p>Say which trip you can't make ("Mumbai wali"), in Hindi or English. No PNR to remember. Ask anything. Say "haan". The berth goes to the next waitlisted passenger.</p>
 <p class="small">Anas Maqsood · Code: github.com/itsanasmaqsood/reseat-voice · Live: reseat-app.vercel.app/#/speak</p></section>
 
 <section><div class="k">The problem</div><h2>Empty berths leave while people wait on the platform</h2>
@@ -30,7 +30,7 @@ table{border-collapse:collapse;width:100%;font-size:19px}td,th{border-bottom:1px
 
 <section><div class="k">The solution</div><h2>One conversation, no forms, ask anything</h2>
 <table><tr><th>Passenger says</th><th>ReSeat does</th></tr>
-<tr><td>"Meri ticket waapas karni hai, PNR 4527891023" (digits, Hindi number words, or Devanagari)</td><td>Finds the booking and reads back train, date, coach and berth.</td></tr>
+<tr><td>"Main Mumbai nahi ja paunga, kab tak lauta sakta hoon?" (one natural sentence; a PNR also works)</td><td>Lists the passenger's own trips, picks the one named by city or train, reads back train, date, coach and berth, and answers the question in the same reply.</td></tr>
 <tr><td>(listens)</td><td>Says both numbers aloud: "If you cancel: ₹0. If you give it back: ₹1,100 (₹0 ordinary refund + ₹1,100 pilot bonus)."</td></tr>
 <tr><td>"Kitna paisa milega?" · "Train kab hai?" · "Berth kisko milegi?" · "Kab tak lauta sakte hain?" · "Refund zero kyun?"</td><td>Answers aloud from the real ticket and refund rules, then hands the decision back. A question never releases a berth.</td></tr>
 <tr><td>"Haan" / "Nahi"</td><td>Haan: the berth returns to the railway's own waiting list; a reference number is spoken and shown. Nahi: nothing changes. A "nahi" always wins over a "haan".</td></tr></table>
@@ -44,11 +44,12 @@ table{border-collapse:collapse;width:100%;font-size:19px}td,th{border-bottom:1px
 
 <section><div class="k">What works today (prototype)</div><h2>Working end to end, no API keys</h2>
 <ul><li>Hindi and English speech recognition and spoken replies, in the browser (Web Speech API).</li>
-<li>PNR understood from numerals, "चार पाँच दो…", "char paanch do…", "double nine", or Devanagari digits.</li>
+<li>No PNR needed: the trip is picked by city or train name ("मुंबई वाली", "Rajdhani"). A spoken PNR in digits or Hindi number words also works.</li>
+<li>Talks like a person: greetings, "who are you", "what can you do", and an honest "I don't know about that" for off-topic questions. "Hindi mein bolo" switches language mid-call.</li>
 <li>Real refund rules in code. The pilot bonus is reserved from a finite fund <b>before</b> it is spoken, so it never promises money that isn't there.</li>
 <li>Answers spoken questions about refund, departure, coach, chart deadline and how it works, in Hindi or English.</li>
-<li>Explains every failure aloud: waitlisted ticket, unknown PNR, chart already prepared.</li>
-<li>84 automated tests. Starts with <b>docker compose up</b>. Typing fallback for browsers without speech.</li></ul>
+<li>Explains every failure aloud: waitlisted ticket, unknown ticket, chart already prepared.</li>
+<li>107 automated tests. Starts with <b>docker compose up</b>. Typing fallback for browsers without speech.</li></ul>
 <p class="small">All passengers, PNRs and fares in the prototype are synthetic.</p></section>
 
 <section><div class="k">Addressable market</div><h2>Large, daily, and measurable</h2>
@@ -78,7 +79,7 @@ table{border-collapse:collapse;width:100%;font-size:19px}td,th{border-bottom:1px
 
 <section><div class="k">Main risk and what is next</div><h2>Honest limits</h2>
 <ul><li><b>Misuse:</b> booking berths only to return them for a bonus. The bonus is capped at the fare paid and funded by a finite pilot. Fraud control is not built yet and needs railway data.</li>
-<li><b>Recognition quality</b> for strong accents and noisy stations: move to Indic speech models, and always read the PNR back before acting.</li>
+<li><b>Recognition quality</b> for strong accents and noisy stations: move to Indic speech models, and always read the trip back before acting.</li>
 <li><b>Next:</b> phone-call (IVR) version; Tamil, Bengali and Telugu; real reservation-system integration; fraud checks.</li></ul>
 <p class="small">ReSeat is an independent prototype. It is not affiliated with Indian Railways, IRCTC or any government body.</p></section>
 

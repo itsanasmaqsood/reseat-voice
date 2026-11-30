@@ -6,7 +6,7 @@ A confirmed Tatkal ticket refunds **nothing** when cancelled. So does any confir
 
 ReSeat lets the passenger **give the berth back by speaking**, in Hindi or English:
 
-1. Press the mic once and say your 10-digit PNR, in numerals or words ("चार पाँच दो सात…", "double nine").
+1. Press the mic. ReSeat lists your trips ("Mumbai, Kolkata, Chennai"). Say which one you can't make: "मुंबई वाली". No PNR to remember (a spoken PNR also works). One sentence can carry the question too: "Mumbai wali, kab tak lauta sakte hain?"
 2. ReSeat reads back the train, date, coach and berth, and says out loud what you get: **if you cancel** vs **if you give it back** (ordinary refund + pilot bonus).
 3. Ask anything, out loud: "kitna paisa milega?", "train kab hai?", "berth kisko milegi?", "kab tak lauta sakte hain?", "refund zero kyun?". ReSeat answers from your ticket. A question never gives the berth away.
 4. Say **"haan"** or **"nahi"**. On "haan", the berth returns to the railway's own waiting list and you get a reference number.
@@ -30,7 +30,7 @@ Without Docker:
 ```bash
 npm ci
 npm run dev     # http://localhost:5173
-npm test        # 84 unit tests
+npm test        # 107 unit tests
 ```
 
 ## Demo PNRs

@@ -112,7 +112,9 @@ export function Voice() {
       offerRef.current = o
       setOffer(o)
       go('confirm')
-      return appSays(say.offer(lang, o), true)
+      // One sentence can carry everything ("Mumbai wali, kitna milega?"): answer the question too. Release still needs its own "haan".
+      const extra = q && q !== 'refund' && q !== 'train' ? ` ${answer(lang, q, o)}` : ''
+      return appSays(say.offer(lang, o) + extra, true)
     }
 
     if (phaseRef.current === 'confirm') {
