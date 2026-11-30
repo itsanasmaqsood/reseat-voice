@@ -85,7 +85,7 @@ export function Voice({ demo = false }: { demo?: boolean }) {
       if (thenListen && next) window.setTimeout(() => turn === sayTurn.current && void handle(next), 900)
       return
     }
-    if (thenListen && speech.supported && !micProblem) void listenOnce()
+    // Tap-to-talk: the mic opens only when the passenger taps it, so ReSeat never hears itself.
   }
 
   async function listenOnce() {
