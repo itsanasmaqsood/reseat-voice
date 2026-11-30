@@ -31,7 +31,7 @@ function makeRecognition(): Recognition | null {
 
 /** How long to wait for someone to start talking, and how much quiet means they've finished. */
 const WAIT_FOR_SPEECH = 8000
-const END_SILENCE = 2500
+const END_SILENCE = 3000
 
 export type ListenError = 'no-speech' | 'not-allowed' | 'no-mic' | 'service' | 'unsupported' | 'other'
 
@@ -74,7 +74,10 @@ export function useSpeech() {
       let live = ''
       let failed: ListenError | null = null
       let endTimer = 0
-      const startTimer = window.setTimeout(() => rec.abort(), WAIT_FOR_SPEECH)
+      // Our timers decide when the turn is over; Chrome (always on Android) ends a session after each phrase.
+      let done = false
+      const finish = (how: 'stop' | 'abort') => { done = true; rec[how]() }
+      const startTimer = window.setTimeout(() => finish('abort'), WAIT_FOR_SPEECH)
       rec.onresult = (e) => {
         window.clearTimeout(startTimer)
         live = ''
@@ -85,7 +88,7 @@ export function useSpeech() {
         }
         setInterim(finalText + live)
         window.clearTimeout(endTimer)
-        endTimer = window.setTimeout(() => rec.stop(), END_SILENCE)
+        endTimer = window.setTimeout(() => finish('stop'), END_SILENCE)
       }
       rec.onerror = (e) => {
         const map: Record<string, ListenError> = {
@@ -101,6 +104,12 @@ export function useSpeech() {
         failed = map[e.error] ?? 'other'
       }
       rec.onend = () => {
+        if (!done && !failed && active.current === rec && (finalText + live).trim()) {
+          // Mid-turn: keep listening and keep what was heard so far.
+          finalText += live
+          live = ''
+          try { return rec.start() } catch { /* fall through and finish */ }
+        }
         window.clearTimeout(startTimer)
         window.clearTimeout(endTimer)
         setListening(false)
