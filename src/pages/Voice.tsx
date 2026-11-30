@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useLang } from '../lib/i18n'
-import { DesignPicker, JourneyView, MessengerView, StageView, type Line, type Phase, type ViewProps } from './voiceViews'
+import { JourneyView, type Line, type Phase, type ViewProps } from './voiceViews'
 import { lookupPnr, myTrips, releaseReference } from '../domain/tickets'
 import { isEcho, askedQuestion, extractPnr, pickTrip, smallTalk, wantsLanguage, isAsking, wantsRepeat, yesNo } from '../voice/parse'
 import { answer, askMore, chat, offerFor, say, SPEECH_LOCALE, type Offer, type VoiceLang } from '../voice/script'
@@ -237,34 +237,12 @@ export function Voice({ demo = false }: { demo?: boolean }) {
 
 
 
-  const [design, setDesign] = useState<'a' | 'b' | 'c'>(() => {
-    try {
-      const d = localStorage.getItem('reseat.voiceDesign')
-      return d === 'b' || d === 'c' ? d : 'a'
-    } catch {
-      return 'a'
-    }
-  })
-  function pickDesign(d: 'a' | 'b' | 'c') {
-    setDesign(d)
-    try {
-      localStorage.setItem('reseat.voiceDesign', d)
-    } catch {
-      /* private mode: the choice just isn't remembered */
-    }
-  }
-
   const v: ViewProps = {
     lang, phase, log, interim: speech.interim, listening: speech.listening, speaking: speech.speaking,
     supported: speech.supported, micProblem, micLabel, onMic, chips, ask, typed, setTyped, submitTyped,
     offer, reference, trips, logEnd,
   }
-  const View = design === 'b' ? MessengerView : design === 'c' ? JourneyView : StageView
   return (
-    <>
-      <View {...v} />
-      <div aria-hidden="true" className="h-20" />
-      <DesignPicker value={design} onChange={pickDesign} />
-    </>
+    <JourneyView {...v} />
   )
 }

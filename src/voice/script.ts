@@ -131,8 +131,7 @@ export const say = {
         o.pilotBenefit > 0
           ? `बर्थ लौटाने पर आपको ${money(l, o.total)} मिलेंगे: ${money(l, o.ordinaryRefund)} नियम वाला रिफ़ंड, और ${money(l, o.pilotBenefit)} पायलट बोनस।`
           : `बर्थ लौटाने पर आपको ${money(l, o.total)} मिलेंगे। पायलट बोनस अभी उपलब्ध नहीं है।`,
-        'बर्थ रेलवे की वेटिंग लिस्ट में अगले यात्री को जाएगी।',
-        'कुछ पूछना हो तो पूछिए, या बर्थ लौटाने के लिए हाँ या नहीं बोलिए।',
+        'बर्थ लौटानी है? हाँ या नहीं बोलिए।',
       ].join(' ')
     }
     return [
@@ -141,8 +140,7 @@ export const say = {
       o.pilotBenefit > 0
         ? `If you give the berth back, you get ${money(l, o.total)}: ${money(l, o.ordinaryRefund)} ordinary refund, plus a ${money(l, o.pilotBenefit)} pilot bonus.`
         : `If you give the berth back, you get ${money(l, o.total)}. The pilot bonus is not available right now.`,
-      "The berth goes to the next passenger on the railway's own waiting list.",
-      'Ask me anything about it, or say yes to give the berth back, or no to keep it.',
+      'Give the berth back? Say yes or no.',
     ].join(' ')
   },
 
@@ -168,8 +166,8 @@ export function answer(l: VoiceLang, q: Question, o: Offer | null): string {
   const hi = l === 'hi'
   if (q === 'how')
     return hi
-      ? 'आप बर्थ लौटाते हैं, रेलवे उसे अपनी वेटिंग लिस्ट के अगले यात्री को दे देता है। टिकट किसी और को बेचा नहीं जाता, और आपको नियम वाला रिफ़ंड और पायलट बोनस मिलता है।'
-      : "You give the berth back and the railway gives it to the next passenger on its own waiting list. Nothing is sold to a stranger, and you get the ordinary refund plus a pilot bonus."
+      ? 'आप बर्थ लौटाते हैं, रेलवे उसे वेटिंग लिस्ट के अगले यात्री को देता है, और आपको रिफ़ंड और बोनस मिलता है।'
+      : "You give the berth back, the railway gives it to the next waitlisted passenger, and you get the refund plus a bonus."
   if (q === 'why' && (!o || o.cancelRefund === 0))
     return hi
       ? 'कन्फ़र्म तत्काल टिकट कैंसल करने पर, और किसी भी कन्फ़र्म टिकट को चलने से चार घंटे के अंदर कैंसल करने पर, रेलवे के नियम से कुछ वापस नहीं मिलता। इसलिए लोग कैंसल नहीं करते और बर्थ खाली जाती है।'
@@ -205,15 +203,15 @@ export function answer(l: VoiceLang, q: Question, o: Offer | null): string {
 export function chat(l: VoiceLang, kind: SmallTalk | 'offTopic'): string {
   const hi: Record<typeof kind, string> = {
     hello: 'हेलो!',
-    who: 'मैं रीसीट हूँ, एक आवाज़ वाला सहायक। जिस ट्रेन टिकट पर आप नहीं जा पाएँगे, उसकी बर्थ मैं रेलवे को लौटाने में मदद करता हूँ, ताकि बर्थ खाली न जाए और आपको पैसा मिले।',
-    help: 'मैं आपकी टिकट ढूँढ सकता हूँ, बता सकता हूँ कि कैंसल करने पर और बर्थ लौटाने पर कितना पैसा मिलेगा, ट्रेन कब है, और चार्ट कब बनेगा। फिर आपके हाँ कहने पर बर्थ लौटा देता हूँ।',
+    who: 'मैं रीसीट हूँ। जिस टिकट पर आप नहीं जा पाएँगे, उसकी बर्थ लौटाने में मदद करता हूँ, और आपको पैसा मिलता है।',
+    help: 'रिफ़ंड, ट्रेन का समय, सीट या चार्ट, कुछ भी पूछिए। हाँ बोलने पर बर्थ लौटा देता हूँ।',
     thanks: 'आपका स्वागत है!',
     offTopic: 'माफ़ कीजिए, इसके बारे में मुझे जानकारी नहीं है। मैं सिर्फ़ ट्रेन टिकट और बर्थ लौटाने में मदद करता हूँ।',
   }
   const en: Record<typeof kind, string> = {
     hello: 'Hello!',
-    who: "I'm ReSeat, a voice assistant. When you can't use a train ticket, I help you give the berth back to the railway, so it doesn't travel empty and you get paid.",
-    help: 'I can find your ticket, tell you what you get if you cancel versus give the berth back, when your train leaves and when the chart is made. When you say yes, I return the berth.',
+    who: "I'm ReSeat. When you can't use a ticket, I help you give the berth back, and you get paid.",
+    help: 'Ask about the refund, train time, seat or chart. Say yes and I return the berth.',
     thanks: "You're welcome!",
     offTopic: "Sorry, I don't know about that. I only help with train tickets and giving berths back.",
   }
@@ -224,8 +222,8 @@ export function chat(l: VoiceLang, kind: SmallTalk | 'offTopic'): string {
 export const askMore = (l: VoiceLang, haveOffer: boolean) =>
   haveOffer
     ? l === 'hi'
-      ? 'और कुछ पूछना है? नहीं तो बर्थ लौटाने के लिए हाँ, रखने के लिए नहीं बोलिए।'
-      : 'Anything else? Otherwise say yes to give the berth back, or no to keep it.'
+      ? 'बर्थ लौटानी है? हाँ या नहीं बोलिए।'
+      : 'Give the berth back? Say yes or no.'
     : l === 'hi'
       ? 'अब बताइए, कौन सी टिकट? शहर का नाम बोलिए।'
       : 'Now, which ticket? Just say the city.'

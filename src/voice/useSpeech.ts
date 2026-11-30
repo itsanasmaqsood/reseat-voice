@@ -31,7 +31,7 @@ function makeRecognition(): Recognition | null {
 
 /** How long to wait for someone to start talking, and how much quiet means they've finished. */
 const WAIT_FOR_SPEECH = 8000
-const END_SILENCE = 1600
+const END_SILENCE = 2500
 
 export type ListenError = 'no-speech' | 'not-allowed' | 'no-mic' | 'service' | 'unsupported' | 'other'
 
@@ -137,7 +137,7 @@ export function useSpeech() {
       const finish = () => {
         if (speakToken.current === token) setSpeaking(false)
         // A short beat so the speaker's tail isn't picked up by the mic.
-        window.setTimeout(resolve, 350)
+        window.setTimeout(resolve, 250)
       }
       const next = (i: number) => {
         if (speakToken.current !== token) return finish()
@@ -145,7 +145,7 @@ export function useSpeech() {
         const u = new SpeechSynthesisUtterance(parts[i])
         u.lang = lang
         if (voice) u.voice = voice
-        u.rate = 0.95
+        u.rate = 1.15
         let moved = false
         const go = () => {
           if (moved) return
