@@ -196,6 +196,11 @@ export function lookupPnr(input: string, now: number): LookupResult {
   return { ok: true, ticket }
 }
 
+/** The signed-in passenger's own bookings, so nobody has to remember a PNR. */
+export function myTrips(now: number): BookedTicket[] {
+  return DEMO_BOOKINGS.map((b) => ({ ...b, departsAt: nextDeparture(b.trainId, now) }))
+}
+
 const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
 /** Short, unambiguous, quotable over the phone. No I, O, 0 or 1. */

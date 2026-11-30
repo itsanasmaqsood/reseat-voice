@@ -92,7 +92,9 @@ export function useSpeech() {
       synth.cancel()
       const u = new SpeechSynthesisUtterance(text)
       u.lang = lang
-      const voice = synth.getVoices().find((v) => v.lang.replace('_', '-') === lang)
+      const voices = synth.getVoices()
+      const voice =
+        voices.find((v) => v.lang.replace('_', '-') === lang) ?? voices.find((v) => v.lang.startsWith(lang.slice(0, 2)))
       if (voice) u.voice = voice
       u.rate = 0.95
       // Some browsers never fire onend for long text; do not hang the conversation.

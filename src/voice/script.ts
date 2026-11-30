@@ -1,6 +1,6 @@
 import type { BookedTicket } from '../domain/types'
 import type { LookupFailure } from '../domain/tickets'
-import type { Question } from './parse'
+import type { Question, SmallTalk } from './parse'
 import { CHART_PREPARATION } from '../domain/time'
 import { findTrain, station } from '../domain/catalog'
 import { handBackOutcome } from '../domain/pricing'
@@ -57,6 +57,15 @@ export function offerFor(ticket: BookedTicket, now: number): Offer {
   }
 }
 
+const HINDI_CITY: Record<string, string> = {
+  Delhi: 'दिल्ली', Mumbai: 'मुंबई', Kolkata: 'कोलकाता', Bengaluru: 'बेंगलुरु', Chennai: 'चेन्नई',
+  Pune: 'पुणे', Ahmedabad: 'अहमदाबाद', Jaipur: 'जयपुर',
+}
+const city = (l: VoiceLang, code: string) => {
+  const c = station(code).city
+  return l === 'hi' ? (HINDI_CITY[c] ?? c) : c
+}
+
 const money = (lang: VoiceLang, n: number) =>
   lang === 'hi' ? `${Math.round(n)} रुपये` : `${Math.round(n).toLocaleString('en-IN')} rupees`
 
@@ -69,15 +78,23 @@ function when(lang: VoiceLang, ms: number): string {
 }
 
 export const say = {
-  greet: (l: VoiceLang) =>
-    l === 'hi'
-      ? 'नमस्ते, मैं रीसीट हूँ। जिस ट्रेन टिकट पर आप सफ़र नहीं कर पाएँगे, उसका दस अंकों का पीएनआर बोलिए। आप कुछ भी पूछ भी सकते हैं, जैसे रिफ़ंड कितना मिलेगा या ट्रेन कब है।'
-      : "Hello, I'm ReSeat. Tell me the ten-digit PNR of the train ticket you can't use. You can also ask me things, like how much refund you get or when your train leaves.",
+  greet: (l: VoiceLang, trips: BookedTicket[]) => {
+    const cities = trips
+      .filter((t) => t.bookingStatus === 'CONFIRMED')
+      .map((t) => {
+        const tr = findTrain(t.trainId)
+        return tr ? city(l, tr.toCode) : t.trainId
+      })
+    const list = cities.length > 1 ? `${cities.slice(0, -1).join(', ')} ${l === 'hi' ? 'और' : 'and'} ${cities.at(-1)}` : cities.join('')
+    return l === 'hi'
+      ? `नमस्ते, मैं रीसीट हूँ। आपके नाम पर ${cities.length} कन्फ़र्म टिकट हैं: ${list} की। कौन सी यात्रा नहीं कर पाएँगे? बस शहर का नाम बोलिए, या कुछ भी पूछिए।`
+      : `Hello, I'm ReSeat. You have ${cities.length} confirmed tickets: to ${list}. Which trip can't you make? Just say the city, or ask me anything.`
+  },
 
   didNotCatch: (l: VoiceLang) =>
     l === 'hi'
-      ? 'पीएनआर समझ नहीं आया। दस अंक धीरे-धीरे बोलिए।'
-      : "I didn't catch a ten-digit PNR. Please say the digits slowly.",
+      ? 'कौन सी टिकट, समझ नहीं आया। शहर का नाम बोलिए, जैसे मुंबई वाली।'
+      : "I didn't catch which ticket. Say the city, like 'the Mumbai one'.",
 
   silence: (l: VoiceLang) =>
     l === 'hi' ? 'मुझे कुछ सुनाई नहीं दिया। फिर से बोलिए।' : "I didn't hear anything. Please try again.",
@@ -104,7 +121,7 @@ export const say = {
 
   offer: (l: VoiceLang, o: Offer) => {
     const train = findTrain(o.ticket.trainId)
-    const route = train ? `${station(train.fromCode).city} → ${station(train.toCode).city}` : ''
+    const route = train ? `${city(l, train.fromCode)} → ${city(l, train.toCode)}` : ''
     const name = train ? `${train.number} ${train.name}` : o.ticket.trainId
     const t = o.ticket
     if (l === 'hi') {
@@ -158,7 +175,7 @@ export function answer(l: VoiceLang, q: Question, o: Offer | null): string {
       ? 'कन्फ़र्म तत्काल टिकट कैंसल करने पर, और किसी भी कन्फ़र्म टिकट को चलने से चार घंटे के अंदर कैंसल करने पर, रेलवे के नियम से कुछ वापस नहीं मिलता। इसलिए लोग कैंसल नहीं करते और बर्थ खाली जाती है।'
       : 'Under the railway refund rules, a confirmed Tatkal ticket, or any confirmed ticket cancelled within four hours of departure, refunds nothing. So people do not cancel, and the berth travels empty.'
   if (!o)
-    return hi ? 'यह बताने के लिए पहले अपना दस अंकों का पीएनआर बोलिए।' : 'To answer that, first tell me your ten-digit PNR.'
+    return hi ? 'पहले बताइए किस शहर वाली टिकट की बात है।' : 'First tell me which trip, by city.'
   const t = o.ticket
   const train = findTrain(t.trainId)
   switch (q) {
@@ -174,7 +191,7 @@ export function answer(l: VoiceLang, q: Question, o: Offer | null): string {
     case 'train':
       return train
         ? hi
-          ? `ट्रेन ${train.number} ${train.name}, ${station(train.fromCode).city} से ${station(train.toCode).city}।`
+          ? `ट्रेन ${train.number} ${train.name}, ${city(l, train.fromCode)} से ${city(l, train.toCode)}।`
           : `Train ${train.number} ${train.name}, from ${station(train.fromCode).city} to ${station(train.toCode).city}.`
         : t.trainId
     case 'deadline':
@@ -184,6 +201,25 @@ export function answer(l: VoiceLang, q: Question, o: Offer | null): string {
   }
 }
 
+/** Small talk and off-topic questions get a real reply, then a gentle nudge back. */
+export function chat(l: VoiceLang, kind: SmallTalk | 'offTopic'): string {
+  const hi: Record<typeof kind, string> = {
+    hello: 'नमस्ते जी!',
+    who: 'मैं रीसीट हूँ, एक आवाज़ वाला सहायक। जिस ट्रेन टिकट पर आप नहीं जा पाएँगे, उसकी बर्थ मैं रेलवे को लौटाने में मदद करता हूँ, ताकि बर्थ खाली न जाए और आपको पैसा मिले।',
+    help: 'मैं आपकी टिकट ढूँढ सकता हूँ, बता सकता हूँ कि कैंसल करने पर और बर्थ लौटाने पर कितना पैसा मिलेगा, ट्रेन कब है, और चार्ट कब बनेगा। फिर आपके हाँ कहने पर बर्थ लौटा देता हूँ।',
+    thanks: 'आपका स्वागत है!',
+    offTopic: 'माफ़ कीजिए, इसके बारे में मुझे जानकारी नहीं है। मैं सिर्फ़ ट्रेन टिकट और बर्थ लौटाने में मदद करता हूँ।',
+  }
+  const en: Record<typeof kind, string> = {
+    hello: 'Hello!',
+    who: "I'm ReSeat, a voice assistant. When you can't use a train ticket, I help you give the berth back to the railway, so it doesn't travel empty and you get paid.",
+    help: 'I can find your ticket, tell you what you get if you cancel versus give the berth back, when your train leaves and when the chart is made. When you say yes, I return the berth.',
+    thanks: "You're welcome!",
+    offTopic: "Sorry, I don't know about that. I only help with train tickets and giving berths back.",
+  }
+  return (l === 'hi' ? hi : en)[kind]
+}
+
 /** After an answer, hand the decision back. */
 export const askMore = (l: VoiceLang, haveOffer: boolean) =>
   haveOffer
@@ -191,8 +227,8 @@ export const askMore = (l: VoiceLang, haveOffer: boolean) =>
       ? 'और कुछ पूछना है? नहीं तो बर्थ लौटाने के लिए हाँ, रखने के लिए नहीं बोलिए।'
       : 'Anything else? Otherwise say yes to give the berth back, or no to keep it.'
     : l === 'hi'
-      ? 'अब अपना पीएनआर बोलिए।'
-      : 'Now tell me your PNR.'
+      ? 'अब बताइए, कौन सी टिकट? शहर का नाम बोलिए।'
+      : 'Now, which ticket? Just say the city.'
 
 /** "RS-7KQ2M" → "R S 7 K Q 2 M", so a speech engine reads it letter by letter. */
 export function spell(reference: string): string {

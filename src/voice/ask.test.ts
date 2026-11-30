@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { askedQuestion, isAsking, yesNo } from './parse'
+import { askedQuestion, isAsking, pickTrip, wantsLanguage, yesNo } from './parse'
 import { answer, offerFor } from './script'
-import { lookupPnr } from '../domain/tickets'
+import { lookupPnr, myTrips } from '../domain/tickets'
 
 describe('askedQuestion', () => {
   it.each([
@@ -44,10 +44,30 @@ describe('answer', () => {
     expect(a).toContain(`${o.total.toLocaleString('en-IN')} rupees`)
     expect(a).toContain('0 rupees')
   })
-  it('asks for the PNR when a ticket question comes first', () => {
-    expect(answer('hi', 'seat', null)).toContain('पीएनआर')
+  it('asks which trip when a ticket question comes first', () => {
+    expect(answer('hi', 'seat', null)).toContain('शहर')
   })
   it('answers general questions without a ticket', () => {
     expect(answer('en', 'why', null)).toMatch(/Tatkal/)
+  })
+})
+
+describe('pickTrip: no PNR needed', () => {
+  const trips = myTrips(Date.now())
+  it.each([
+    ['mumbai wali ticket', '4527891023'],
+    ['मुंबई वाली टिकट नहीं जा पाऊँगा', '4527891023'],
+    ['kolkata ki rajdhani', '6812340099'],
+    ['चेन्नई वाली', '8890457711'],
+    ['PNR 6812340099', '6812340099'],
+  ])('%s', (said, pnr) => expect(pickTrip(said, trips)?.pnr).toBe(pnr))
+  it('asks again when nothing matches', () => expect(pickTrip('meri ticket', trips)).toBeNull())
+})
+
+describe('wantsLanguage', () => {
+  it('switches on request', () => {
+    expect(wantsLanguage('can you speak in Hindi?')).toBe('hi')
+    expect(wantsLanguage('इंग्लिश में बोलो')).toBe('en')
+    expect(wantsLanguage('mumbai wali')).toBeNull()
   })
 })

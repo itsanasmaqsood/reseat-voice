@@ -102,3 +102,40 @@ const ASKING = /\?|(^|\s)(kya|kitna|kitne|kab|kaise|kyun|kyon|kyu|kisko|kise|kah
 export function isAsking(text: string): boolean {
   return ASKING.test(text.toLowerCase().replace(/[,.!।]+/g, ' '))
 }
+
+// Every way a passenger might name a trip: city (English, Hindi, old names), train name, number.
+const TRIP_WORDS: Record<string, string[]> = {
+  t12925: ['mumbai', 'bombay', 'bambai', 'paschim', '12925', 'मुंबई', 'मुम्बई', 'बंबई', 'बम्बई', 'पश्चिम'],
+  t12302: ['kolkata', 'calcutta', 'howrah', 'rajdhani', '12302', 'कोलकाता', 'कलकत्ता', 'हावड़ा', 'हावडा', 'राजधानी'],
+  t12658: ['chennai', 'madras', 'bengaluru', 'bangalore', 'bengaluru mail', '12658', 'चेन्नई', 'मद्रास', 'बेंगलुरु', 'बैंगलोर', 'बंगलौर'],
+  t12951: ['12951', 'waiting', 'वेटिंग'],
+}
+
+/** Which of my trips did they mean? A spoken PNR still works; otherwise city or train name. */
+export function pickTrip<T extends { pnr: string; trainId: string }>(text: string, trips: T[]): T | null {
+  const pnr = extractPnr(text)
+  if (pnr) return trips.find((t) => t.pnr === pnr) ?? null
+  const said = text.toLowerCase()
+  const hits = trips.filter((t) => (TRIP_WORDS[t.trainId] ?? []).some((w) => said.includes(w)))
+  return hits.length === 1 ? hits[0] : null
+}
+
+/** "Hindi mein bolo" / "speak English": switch the conversation language. */
+export function wantsLanguage(text: string): 'hi' | 'en' | null {
+  const t = text.toLowerCase()
+  if (/hindi|हिंदी|हिन्दी/.test(t)) return 'hi'
+  if (/english|angrezi|अंग्रेज़ी|अंग्रेजी|इंग्लिश/.test(t)) return 'en'
+  return null
+}
+
+export type SmallTalk = 'hello' | 'who' | 'help' | 'thanks'
+
+/** Everyday talk that is not about a ticket. Answered like a person would, never with "say your PNR". */
+export function smallTalk(text: string): SmallTalk | null {
+  const t = ` ${text.toLowerCase().replace(/[,.!?।]+/g, ' ')} `
+  if (/ (thank|thanks|shukriya|dhanyavad|dhanyawad) |शुक्रिया|धन्यवाद/.test(t)) return 'thanks'
+  if (/ (who are you|kaun ho|your name|naam kya) |कौन हो|आप कौन|नाम क्या/.test(t)) return 'who'
+  if (/ (help|madad|what can you do|kya kar sakte) |मदद|क्या कर सकते|क्या कर सकती/.test(t)) return 'help'
+  if (/ (hello|hi|hey|namaste|namaskar) |नमस्ते|नमस्कार|हेलो|हैलो/.test(t)) return 'hello'
+  return null
+}
